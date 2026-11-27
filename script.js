@@ -96,11 +96,11 @@ function route() {
 window.addEventListener('hashchange', route);
 
 /* ===== Infinite feed (masonry columns) ===== */
-let nextId = 1n, started = false, busy = false, cols = [], nodes = [], ncol = 0;
+let nextId = 1n, started = false, busy = false, nodes = [], ncol = 1;
 const feed = $('#feed'), sentinel = $('#sentinel');
-const colCount = () => innerWidth < 520 ? 2 : innerWidth < 860 ? 3 : innerWidth < 1200 ? 4 : 5;
-function place(n) { let m = cols[0]; for (const c of cols) if (c.offsetHeight < m.offsetHeight) m = c; m.appendChild(n); }
-function buildCols() { ncol = colCount(); feed.replaceChildren(); cols = []; for (let i = 0; i < ncol; i++) { const c = el('div', 'col'); feed.appendChild(c); cols.push(c); } nodes.forEach(place); }
+const colCount = () => 1;
+function place(n) { feed.appendChild(n); }
+function buildCols() { ncol = 1; feed.replaceChildren(...nodes); }
 function cardFor(p, tag) {
   const a = el('a', 'pc'); a.href = '#/profile/' + p.id; a.dataset.id = p.id.toString(); a.appendChild(art(p));
   if (tag) a.appendChild(el('span', 'tg', tag));
