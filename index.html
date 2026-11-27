@@ -1,51 +1,104 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Adeptus Custodes</title><meta name="theme-color" content="#05060a">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adeptus Custodes — The Golden Legion Archive</title>
+<meta name="theme-color" content="#050507">
+<meta name="description" content="Imperial personnel archive of the Adeptus Custodes, the Emperor's personal guardians.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23070709'/%3E%3Ctext x='12' y='18' font-size='18' text-anchor='middle' fill='%23d4a843'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
-</head><body>
-<div class="bg"></div><div class="floor"></div>
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
 <header class="top">
- <a class="brand" href="#/"><svg viewBox="0 0 40 24" width="30" height="18"><path d="M20 4l-4 6-12-4 6 8-6 6 12-2 4 6 4-6 12 2-6-6 6-8-12 4z" fill="currentColor"/></svg><span>ADEPTUS CUSTODES</span></a>
- <a class="inf" href="#/archive" aria-label="Infinite Profiles"><svg viewBox="0 0 48 24" width="34" height="18"><path d="M24 12C18 2 6 2 6 12s12 10 18 0 18-10 18 0-12 10-18 0z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Infinite Profiles</b></a>
+  <a class="brand" href="#/" aria-label="Main profile">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 2l12 5v9c0 7-5 11-12 14C9 27 4 23 4 16V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 9l5 4-5 11-5-11z" fill="currentColor" opacity=".85"/></svg>
+    <span>The Golden Legion</span>
+  </a>
+  <a id="infBtn" class="inf" href="#/infinite" aria-label="Open Infinite Profiles" title="Infinite Profiles">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 12c-2-3-4-4.5-6-4.5a4.5 4.5 0 100 9c2 0 4-1.5 6-4.5s4-4.5 6-4.5a4.5 4.5 0 110 9c-2 0-4-1.5-6-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  </a>
 </header>
 
-<main id="home" class="view">
- <section class="hero">
-  <div class="stage"><div class="holo tilt"><img id="avatar" alt="Adeptus Custodes" width="600" height="600"></div></div>
-  <div class="ident">
-   <p class="tag">The Emperor's Personal Guardians</p>
-   <h1>ADEPTUS<br>CUSTODES</h1>
-   <dl>
-    <dt>Organization</dt><dd>Adeptus Custodes</dd>
-    <dt>Faction</dt><dd>Imperium of Man</dd>
-    <dt>Allegiance</dt><dd>The Emperor of Mankind</dd>
-    <dt>Classification</dt><dd>The Emperor's Personal Guardians</dd>
-    <dt>Type</dt><dd>Shield Hosts</dd>
-    <dt>Homeworld</dt><dd>Terra</dd>
-    <dt>Primary duty</dt><dd>Protection of the Emperor and the Imperial Palace</dd>
-   </dl>
-   <p class="lore">Golden-armoured, genetically perfected and sworn beyond death, the Custodians keep ceaseless vigil over the Golden Throne.</p>
+<main>
+<!-- MAIN PROFILE (always first) -->
+<section id="vMain" class="view">
+  <article class="panel dossier">
+    <div class="pfp"><div class="halo"></div><img id="mainImg" alt="Adeptus Custodes: golden Custodian in auramite armour with crimson plume and guardian spear" decoding="async" fetchpriority="high"></div>
+    <div class="ident">
+      <p class="kicker">Imperial personnel record · primary file</p>
+      <h1 class="name">ADEPTUS CUSTODES</h1>
+      <p class="role">The Emperor's Personal Guardians</p>
+      <p class="lore">Born of the Emperor's own genecraft, the Legio Custodes stand vigil in the Imperial Palace on Terra. Taller and far older than any Astartes, they keep the Golden Throne through the long dark, sworn to a single duty: the Emperor lives, and no hand shall reach him.</p>
+      <dl class="facts">
+        <div><dt>Name</dt><dd>ADEPTUS CUSTODES</dd></div>
+        <div><dt>Organization</dt><dd>Adeptus Custodes</dd></div>
+        <div><dt>Faction</dt><dd>Imperium of Man</dd></div>
+        <div><dt>Allegiance</dt><dd>The Emperor of Mankind</dd></div>
+        <div><dt>Classification</dt><dd>The Emperor's Personal Guardians</dd></div>
+        <div><dt>Organization type</dt><dd>Shield Hosts</dd></div>
+        <div><dt>Homeworld</dt><dd>Terra</dd></div>
+        <div class="wide"><dt>Primary duty</dt><dd>Protection of the Emperor and the Imperial Palace.</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <nav class="jump" aria-label="Profile sections">
+    <button type="button" data-go="statsS">Statistics</button>
+    <button type="button" data-go="achS">Achievements</button>
+    <button type="button" data-go="actS">Activity</button>
+    <button type="button" data-go="wallS">Post wall</button>
+  </nav>
+
+  <section id="statsS" class="sec"><h2>Profile statistics</h2><div class="stats" id="stats"></div></section>
+
+  <section id="achS" class="sec">
+    <h2>Achievements and historical records</h2>
+    <p class="note">Entries marked <b class="chip canon">Canon</b> follow established Warhammer 40,000 lore. Entries marked <b class="chip custom">Archive</b> are custom records of this website.</p>
+    <div class="ach" id="achList"></div>
+  </section>
+
+  <section id="actS" class="sec">
+    <h2>Activity</h2>
+    <div class="panel pad"><dl class="facts" id="activity"></dl></div>
+    <h3>Links</h3>
+    <div class="links" id="social"></div>
+  </section>
+
+  <section id="wallS" class="sec">
+    <div class="wallhead">
+      <h2>Post wall</h2>
+      <div class="wstat"><span id="wErr" class="err" hidden title="">Sync problem</span><span id="wStatus">Loading records…</span><button type="button" id="wRefresh" class="btn small">Refresh</button></div>
+    </div>
+    <div id="wall" class="wall"></div>
+    <div id="wallMore" aria-hidden="true"></div>
+  </section>
+</section>
+
+<!-- INFINITE PROFILES -->
+<section id="vInf" class="view" hidden>
+  <div class="infbar">
+    <a class="btn" href="#/">Return to main profile</a>
+    <h2>Infinite Profiles</h2>
+    <form id="sf" role="search" autocomplete="off">
+      <input id="q" type="search" inputmode="search" maxlength="1000" placeholder="Search ID, name, rank, Shield Host" aria-label="Search the archive">
+      <button type="button" id="qc" aria-label="Clear search" hidden>×</button>
+    </form>
   </div>
- </section>
- <section class="panel"><h2>Statistics</h2><div class="stats" id="stats"></div></section>
- <section class="panel"><h2>Achievements</h2><div class="ach" id="ach"></div></section>
- <section class="panel"><h2>Activity</h2><ul class="act" id="act"></ul>
-  <div class="links"><a href="https://github.com/mdimrankhanalpha/Adeptus-Custodes" target="_blank" rel="noopener noreferrer">GitHub</a></div></section>
- <section class="panel"><div class="wallhead"><h2>Post Wall</h2><div class="wh"><input id="pq" type="search" placeholder="Search posts…" aria-label="Search posts"><span id="sync" class="sync">Loading…</span><button id="refresh" type="button">Refresh</button></div></div>
-  <div id="err" class="err" hidden>Post.txt could not be refreshed. Showing the last loaded posts.</div>
-  <div id="wall" class="wall"></div></section>
+  <div id="res" class="res" hidden></div>
+  <div id="feed"><div id="topSp"></div><div id="flist" class="flist"></div><div id="botS" aria-hidden="true"></div></div>
+</section>
+
+<!-- PROFILE DETAIL -->
+<section id="vProf" class="view" hidden></section>
 </main>
 
-<main id="archive" class="view" hidden>
- <div class="search panel">
-  <a class="back" href="#/">← Main profile</a>
-  <form id="sform" autocomplete="off" role="search"><input id="q" type="search" placeholder="Search by ID, name, rank or Shield Host" aria-label="Search profiles" enterkeyhint="search"><button type="submit">Search</button></form>
-  <div class="chips" id="chips"><button type="button" data-q="1">1</button><button type="button" data-q="25">25</button><button type="button" data-q="100">100</button><button type="button" data-q="Warden">Warden</button><button type="button" data-q="Solar Watch">Solar Watch</button><button type="button" data-q="Dread Host">Dread Host</button></div>
- </div>
- <div id="results" class="results" hidden></div>
- <div id="feed" class="feed"></div><div id="sentinel" aria-hidden="true"></div>
-</main>
-<main id="detail" class="view" hidden></main>
 <script src="script.js"></script>
-</body></html>
+</body>
+</html>
