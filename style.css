@@ -72,3 +72,14 @@ h1{background:linear-gradient(100deg,var(--an) 20%,var(--ig) 45%,#fff 50%,var(--
 .big>.frame{overflow:hidden}.big svg{animation:fl2 8s ease-in-out infinite alternate}@keyframes fl2{to{transform:scale(1.03)}}
 @media(hover:none){.card:after{display:none}.spin{animation:none}}
 @media(prefers-reduced-motion:reduce){.pl,.eye,.hero img,.big svg,h1,#bg *{animation:none!important}}
+/* ---- v3: generated media ---- */
+.ph,.vid,.aud{position:relative;border:1px solid var(--an);background:#000;overflow:hidden}.ph,.vid{max-width:340px}.aud{max-width:520px}
+.ph svg,.vid svg{width:100%;height:auto}.vid svg{transition:transform 12s linear}.vid.on svg{transform:scale(1.18)}
+.pb{position:absolute;left:50%;top:50%;translate:-50% -50%;width:52px;height:52px;border-radius:50%;padding:0;font-size:1.05rem;background:rgba(8,7,8,.72);border:2px solid var(--ig);box-shadow:0 0 18px var(--bl)}
+.vid.on .pb{opacity:.4;top:88%;width:34px;height:34px}.vid.on .pl,.vid.on .eye{animation-play-state:running}
+.bar{height:3px;background:var(--dc)}.vid .bar{position:absolute;left:0;right:0;bottom:0}.bar i{display:block;height:100%;width:0;background:var(--ig)}
+.vid.on .bar i{animation:prog 12s linear forwards}.aud.on .bar i{animation:prog 8s linear forwards}@keyframes prog{to{width:100%}}
+.vid small{position:absolute;left:8px;top:6px;font-size:.62rem;color:var(--ig);letter-spacing:.1em;text-shadow:0 0 4px #000}
+.vid.on:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.25) 3px 4px)}
+.aud{display:flex;align-items:center;gap:10px;padding:10px;flex-wrap:wrap}.aud .pb{position:static;translate:none;width:40px;height:40px;flex:none}.aud .wave{flex:1;min-width:120px}.aud .wave svg{width:100%;height:30px}.aud small{width:100%;color:var(--au);font-size:.68rem}.aud .bar{width:100%}
+.aud.on .wave svg{animation:wv .5s ease-in-out infinite alternate}@keyframes wv{to{transform:scaleY(.55)}}
