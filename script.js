@@ -22,31 +22,69 @@ function gen(id){const r=rng(id),P=a=>a[r()*a.length|0],hi=r()*6|0,rk=P(RK),nm=P
  return{id,nm,rk,host,bio,des,posts}}
 /* ---------- procedural SVG portrait ---------- */
 let U=0;
-function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hue=P([36,38,40,42,44]),L=P([50,55,60]);
- const g1=`hsl(${hue} 70% ${L+12}%)`,g2=`hsl(${hue} 65% ${L-16}%)`,pl=P(['#9D1020','#c0182b','#7a0c18','#b5121f']);
- const bgc=P([['#5a3a12','#120a05'],['#1b1214','#050405'],['#8a0f1c','#1a0306'],['#0b0a0c','#2a0910'],['#a9782a','#2a1a08'],['#17090c','#050304']]),bg=bgc.i=r()*6|0;
- const bgS=[`<rect x="8" y="40" width="14" height="200" fill="${g2}" opacity=".4"/><rect x="178" y="40" width="14" height="200" fill="${g2}" opacity=".4"/><path d="M20 90q80-90 160 0" fill="none" stroke="${g1}" opacity=".4" stroke-width="3"/>`,
- `<path d="M30 240V80l20-40 20 40v160M130 240V80l20-40 20 40v160" fill="#000" opacity=".5"/>`,`<circle cx="60" cy="60" r="40" fill="#c0182b" opacity=".25"/><path d="M0 200q50-30 100-5t100-10v55H0z" fill="#000" opacity=".5"/>`,
- `<circle cx="100" cy="90" r="70" fill="none" stroke="${g1}" opacity=".35" stroke-width="2"/><circle cx="100" cy="90" r="58" fill="none" stroke="${g2}" opacity=".4" stroke-dasharray="4 5"/>`,`<path d="M0 0h200v30H0zM20 30v210M60 30v210M140 30v210M180 30v210" stroke="${g1}" opacity=".3" stroke-width="5"/>`,`<path d="M0 240L120 0M60 240L180 0M-40 240L80 0" stroke="${g2}" opacity=".25" stroke-width="8"/>`][bg];
- const sw=28+(r()*14|0),hs=r()*4|0,sh=r()*4|0,wp=r()*4|0,rx=sw+14;
- const shp=[`<ellipse cx="${100-rx}" cy="134" rx="22" ry="17"/><ellipse cx="${100+rx}" cy="134" rx="22" ry="17"/>`,`<path d="M${100-rx-20} 150l6-34h32l4 34z"/><path d="M${100+rx+20} 150l-6-34h-32l-4 34z"/>`,`<ellipse cx="${100-rx}" cy="134" rx="20" ry="15"/><ellipse cx="${100+rx}" cy="134" rx="20" ry="15"/><path d="M${100-rx-18} 140l-8 22M${100-rx-8} 146l-4 24M${100+rx+18} 140l8 22M${100+rx+8} 146l4 24" stroke="${g1}" stroke-width="3"/>`,`<rect x="${100-rx-18}" y="116" width="36" height="38" rx="12"/><rect x="${100+rx-18}" y="116" width="36" height="38" rx="12"/>`][sh];
- const hm=['M76 100Q76 52 100 50Q124 52 124 100V108H76Z','M78 104L80 62 100 48 120 62 122 104V110H78Z','M74 106Q72 56 100 52Q128 56 126 106V112H74Z','M80 108L76 70Q100 40 124 70L120 108Z'][hs];
- const slits=[0,1,2,3,4].map(i=>`<path d="M${91+i*4.5} 90v11" stroke="#080708" stroke-width="1.6"/>`).join('');
- const plume=`<path d="M100 40C${70+r()*20|0} ${r()*14|0} ${30+r()*20|0} ${30+r()*30|0} ${34+r()*20|0} ${90+r()*30|0}C${60+r()*10|0} ${70} ${80} ${60} 100 56z" fill="${pl}"/><path d="M100 42C85 30 60 40 52 70" stroke="#e03040" stroke-width="2" fill="none" opacity=".6"/>`;
- const W=[`<path d="M34 238V30" stroke="#222" stroke-width="5"/><path d="M34 6l9 28H25z" fill="${g1}" stroke="${g2}"/>`,`<path d="M26 20h16l-2 96H28z" fill="#b9b3a6" stroke="${g2}"/><rect x="22" y="116" width="24" height="6" fill="${g1}"/><path d="M34 122v116" stroke="#222" stroke-width="5"/>`,`<path d="M34 238V40" stroke="#222" stroke-width="5"/><path d="M34 34q-34-8-28 26q16-8 28-4zM34 34q18 4 20 22q-10-6-20-6z" fill="${g1}" stroke="${g2}"/>`,`<path d="M34 238V50" stroke="#222" stroke-width="5"/><path d="M26 50h16l-3-34h-10z" fill="#e03040"/><rect x="22" y="48" width="24" height="8" fill="${g1}"/>`][wp];
- return`<svg viewBox="0 0 200 240" ${sz?`width="${sz}" `:''}role="img" aria-label="Custodian portrait ${id}"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bgc[0]}"/><stop offset="1" stop-color="${bgc[1]}"/></linearGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset=".5" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><radialGradient id="${u}v"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>
-<rect width="200" height="240" fill="url(#${u}b)"/>${bgS}${plume}
-<path d="M${100-sw-22} 240L${100-sw} 120Q100 100 ${100+sw} 120L${100+sw+22} 240Z" fill="#43070E"/>
-<path d="M${100-sw} 130Q100 112 ${100+sw} 130L${100+sw-8} 240H${108-sw}Z" fill="url(#${u}g)" stroke="${g2}"/>
-<g fill="url(#${u}g)" stroke="#2a1a08" stroke-width="1.5">${shp}</g>
-<path d="M100 150l-26-8 8 14-12 6 22 4 8 16 8-16 22-4-12-6 8-14z" fill="${g2}" stroke="${g1}"/><circle cx="100" cy="160" r="4" fill="${pl}"/>
-<rect x="88" y="106" width="24" height="16" fill="${g2}"/><path d="${hm}" fill="url(#${u}g)" stroke="#2a1a08" stroke-width="1.5"/>
-${hs<2?`<rect x="96" y="34" width="8" height="20" fill="${g1}" stroke="${g2}"/>`:`<path d="M100 34l5 20h-10z" fill="${g1}"/>`}
-<rect x="83" y="72" width="34" height="9" fill="#080708"/><circle cx="91" cy="76.5" r="3" fill="#ff2a2a"/><circle cx="109" cy="76.5" r="3" fill="#ff2a2a"/>
-<rect x="85" y="84" width="30" height="20" fill="${g2}" opacity=".85"/>${slits}
-${W}<circle cx="34" cy="172" r="9" fill="${g1}" stroke="${g2}"/><rect width="200" height="240" fill="url(#${u}v)"/></svg>`}
+const fth=(cx,cy,n,len,d,c,w)=>{let s='';for(let i=0;i<n;i++)s+=`<path d="M${cx} ${cy+i*2}Q${cx+d*len*.45} ${cy-9+i*2.4} ${cx+d*(6+i*len/n)} ${cy-5+i*3.4}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;return s};
+const BGC=[['#6a4414','#140b05'],['#241216','#050405'],['#9a1020','#1a0306'],['#12090d','#340c14'],['#b88530','#2a1a08'],['#1d0a0e','#060304']];
+function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hue=P([37,39,41,43,45]),L=P([52,56,60]),
+ g1=`hsl(${hue} 78% ${L+16}%)`,g2=`hsl(${hue} 68% ${L}%)`,g3=`hsl(${hue} 60% ${L-22}%)`,pl=P(['#9D1020','#c0182b','#7a0c18','#b5121f']),gem=P(['#d4142a','#ff3b30','#b50d22']),
+ bg=r()*6|0,sw=28+(r()*12|0),rx=sw+14,hs=r()*4|0,sh=r()*4|0,wp=r()*4|0,pst=r()*3|0,flip=r()<.5,F=`url(#${u}g)`,H=`url(#${u}h)`,N=`url(#${u}n)`,K='#2a1a08',cx=100-rx;
+ const D=[`<rect x="6" y="36" width="16" height="204" fill="${g3}" opacity=".5"/><rect x="178" y="36" width="16" height="204" fill="${g3}" opacity=".5"/><path d="M6 36h16M178 36h16" stroke="${g1}" stroke-width="4"/><path d="M22 70Q100-20 178 70" fill="none" stroke="${g1}" opacity=".4" stroke-width="3"/>`,
+ `<path d="M20 240V90l12-48 12 48v150M156 240V90l12-48 12 48v150M60 240V120l10-34 10 34v120" fill="#000" opacity=".55"/>`,
+ `<circle cx="50" cy="50" r="46" fill="#ff3040" opacity=".18"/><path d="M0 196Q50 164 100 190T200 180V240H0z" fill="#000" opacity=".55"/><path d="M130 200l8-60 8 60M165 200l6-44 6 44" stroke="#000" stroke-width="5" opacity=".6"/>`,
+ `<path d="M0 200L100 150L200 200M0 224L100 170L200 224" stroke="${g1}" opacity=".25" fill="none"/><path d="M100 0V240M50 0L90 240M150 0L110 240" stroke="${g1}" opacity=".12"/>`,
+ `<path d="M14 0v240M46 0v240M154 0v240M186 0v240" stroke="${g1}" opacity=".25" stroke-width="6"/><path d="M0 40h200" stroke="${g1}" opacity=".3" stroke-width="4"/>`,
+ `<path d="M0 240L120 0M60 240L180 0M-40 240L80 0" stroke="${g3}" opacity=".3" stroke-width="9"/><path d="M12 0h22v70l-11-12-11 12zM166 0h22v70l-11-12-11 12z" fill="${pl}" opacity=".6"/>`][bg];
+ const emb=[...Array(7)].map(()=>`<circle cx="${r()*200|0}" cy="${60+r()*170|0}" r="${(.6+r()*1.2).toFixed(1)}" fill="#ffb347" opacity=".6"/>`).join('');
+ const pb=`<path d="M100 36C58-4 18 30 26 104C38 72 58 56 92 50Z" fill="#43070E"/><path d="M100 36C68 2 34 32 38 94C50 72 66 58 96 48Z" fill="${pl}"/><path d="M100 36C80 10 52 36 50 78C60 62 76 52 98 46Z" fill="#e03a48" opacity=".75"/>`+[...Array(8)].map(()=>`<path d="M${94+r()*6|0} 44Q${60+r()*20|0} ${10+r()*30|0} ${22+r()*34|0} ${50+r()*60|0}" stroke="#ff5060" stroke-width=".7" fill="none" opacity=".6"/>`).join('');
+ const up=`<path d="M100 40C76-14 46 4 54 44C68 26 86 30 96 50Z" fill="${pl}"/><path d="M100 40C124-14 154 4 146 44C132 26 114 30 104 50Z" fill="#7a0c18"/><path d="M100 38C86-10 114-10 100 38Z" fill="#e03a48" opacity=".8"/>`;
+ const plume=`<g class="pl">${pst==2?up:`<g transform="${pst==1?'translate(200 0) scale(-1 1)':''}">${pb}</g>`}</g>`;
+ const pd=[`M${cx-26} 152Q${cx-30} 110 ${cx} 110Q${cx+24} 110 ${cx+22} 154Z`,`M${cx-28} 154L${cx-20} 114L${cx+8} 106L${cx+24} 154Z`,`M${cx-26} 152Q${cx-30} 108 ${cx} 108Q${cx+24} 108 ${cx+22} 154Z`,`M${cx-24} 156Q${cx-36} 116 ${cx-6} 102Q${cx+24} 106 ${cx+22} 156Z`][sh];
+ const pauld=`<path d="${pd}" fill="${H}" stroke="${K}" stroke-width="1.5"/><path d="${pd}" fill="${N}" opacity=".55"/><path d="${pd}" fill="none" stroke="${g1}" stroke-width="1.2" opacity=".8"/>${sh==2?`<path d="M${cx-24} 170Q${cx-26} 146 ${cx} 146Q${cx+22} 146 ${cx+20} 172Z" fill="${H}" stroke="${K}"/>`:''}${fth(cx+6,126,6,20,-1,K,3.4)}${fth(cx+6,126,6,20,-1,g1,1.8)}<circle cx="${cx-2}" cy="140" r="8" fill="${pl}" stroke="${g1}" stroke-width="1.5"/><circle cx="${cx-2}" cy="140" r="5.4" fill="#e9dfc8"/><circle cx="${cx-3.8}" cy="139" r="1.1" fill="#222"/><circle cx="${cx-.4}" cy="139" r="1.1" fill="#222"/><path d="M${cx-4} 143h4" stroke="#222"/><circle cx="${cx+8}" cy="118" r="3" fill="${gem}" stroke="${g1}"/>`;
+ const bands=[62,100,140,190,226].map(y=>`<rect x="29" y="${y}" width="10" height="4" rx="1" fill="${F}" stroke="${K}" stroke-width=".5"/>`).join('');
+ const shaft=`<rect x="31.5" y="40" width="5" height="200" fill="#1c1c20" stroke="#000" stroke-width=".5"/><rect x="33" y="40" width="1.2" height="200" fill="#fff" opacity=".15"/>${bands}`;
+ const W=[`${shaft}<path d="M34 2Q46 24 40 46H28Q22 24 34 2Z" fill="url(#${u}s)" stroke="#222"/><path d="M34 8V44" stroke="${g1}"/>${fth(34,48,5,16,-1,g1,2)}${fth(34,48,5,16,1,g1,2)}<circle cx="34" cy="50" r="3.4" fill="${gem}" stroke="${g1}"/>`,
+ `${shaft}<path d="M22 56L20 8L30-2L46 8L42 56Z" fill="url(#${u}s)" stroke="${g1}" stroke-width="1.6"/><path d="M34 0V56" stroke="${g3}"/><path d="M21 22l-4 4 4 4M43 22l4 4-4 4" stroke="${g2}" fill="none"/><rect x="24" y="56" width="20" height="7" rx="2" fill="${F}" stroke="${K}"/><circle cx="34" cy="59.5" r="2.6" fill="${gem}"/>`,
+ `${shaft}<path d="M32 30Q-8 16 4 70Q20 56 32 60Z" fill="url(#${u}s)" stroke="${g1}" stroke-width="1.4"/><path d="M36 30Q76 16 64 70Q48 56 36 60Z" fill="url(#${u}s)" stroke="${g1}" stroke-width="1.4"/><path d="M34 6L40 34H28Z" fill="${g1}"/><circle cx="34" cy="46" r="5" fill="${gem}" stroke="${g1}" stroke-width="1.5"/>`,
+ `${shaft}<circle cx="34" cy="22" r="26" fill="url(#${u}e)" opacity=".5" class="eye"/><path d="M34 0L52 20L44 42L34 38L24 42L16 20Z" fill="url(#${u}s)" stroke="${g1}"/><path d="M34 0L52 20L44 42L34 38L24 42L16 20Z" fill="none" stroke="#ff3040" stroke-width="1.2" class="eye"/><rect x="26" y="42" width="16" height="7" rx="2" fill="${F}" stroke="${K}"/><circle cx="34" cy="26" r="3" fill="${gem}"/>`][wp];
+ const arm=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}Q${x2} ${y1+6} ${x2} ${y2}" stroke="${K}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M${x1} ${y1}Q${x2} ${y1+6} ${x2} ${y2}" stroke="${H}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${x2-6} ${y2-14}h12M${x2-6} ${y2-8}h12" stroke="${g1}" opacity=".8"/>`;
+ const fist=(x,y)=>`<rect x="${x-9}" y="${y-8}" width="18" height="16" rx="4" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M${x-3} ${y-8}v16M${x+3} ${y-8}v16" stroke="${K}" opacity=".7"/>`;
+ const eagle=`${fth(100,150,8,sw-6,-1,K,3.4)}${fth(100,150,8,sw-6,1,K,3.4)}${fth(100,150,8,sw-6,-1,g1,1.8)}${fth(100,150,8,sw-6,1,g1,1.8)}<path d="M100 138l7 12-4 24h-6l-4-24z" fill="${F}" stroke="${K}"/><circle cx="100" cy="137" r="4.5" fill="${F}" stroke="${K}"/><path d="M104 137l5 2-5 2" fill="${g1}"/><path d="M96 176l-4 10M100 176v12M104 176l4 10" stroke="${g1}" stroke-width="2"/><circle cx="100" cy="156" r="3.2" fill="${gem}" stroke="${g1}"/>`;
+ const hm=['M75 104Q73 52 100 49Q127 52 125 104L121 110H79Z','M77 106L78 64L100 46L122 64L123 106L119 111H81Z','M73 108Q70 58 100 52Q130 58 127 108L122 113H78Z','M79 109L75 72Q100 38 125 72L121 109L117 112H83Z'][hs];
+ const crest=hs%2?`<path d="M95 48L100 12L105 48Z" fill="${F}" stroke="${K}"/><path d="M100 18V46" stroke="${pl}" stroke-width="1.6"/>`:`<path d="M93 50h14l-2-10H95z" fill="${F}" stroke="${K}"/><path d="M100 22l-5 18h10z" fill="${g1}" stroke="${K}"/>`;
+ const slits=[0,1,2,3,4,5].map(i=>`<path d="M${88+i*4.8} 93v11" stroke="#050203" stroke-width="1.4"/>`).join('');
+ return`<svg viewBox="0 0 200 240" ${sz?`width="${sz}" `:''}role="img" aria-label="Custodian portrait ${id}"><defs>
+<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BGC[bg][0]}"/><stop offset="1" stop-color="${BGC[bg][1]}"/></linearGradient>
+<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset=".35" stop-color="${g2}"/><stop offset=".62" stop-color="${g3}"/><stop offset="1" stop-color="${g2}"/></linearGradient>
+<linearGradient id="${u}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g3}"/><stop offset=".3" stop-color="${g1}"/><stop offset=".6" stop-color="${g2}"/><stop offset="1" stop-color="${g3}"/></linearGradient>
+<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55555c"/><stop offset=".4" stop-color="#d8d4ca"/><stop offset="1" stop-color="#3a3a40"/></linearGradient>
+<radialGradient id="${u}e"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ff4040"/><stop offset="1" stop-color="#f00" stop-opacity="0"/></radialGradient>
+<radialGradient id="${u}r" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${pl}" stop-opacity=".6"/><stop offset="1" stop-color="${pl}" stop-opacity="0"/></radialGradient>
+<radialGradient id="${u}v"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
+<pattern id="${u}n" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5Q1.7 0 3.5 3.5T7 3.5M3.5 0v7" stroke="#1a0d04" stroke-width=".5" fill="none"/></pattern>
+<g id="${u}pd">${pauld}</g></defs>
+<rect width="200" height="240" fill="url(#${u}b)"/><circle cx="100" cy="100" r="95" fill="url(#${u}r)"/>${D}
+<circle cx="100" cy="92" r="76" fill="none" stroke="${g1}" opacity=".3" stroke-width="2"/><circle cx="100" cy="92" r="68" fill="none" stroke="${g2}" opacity=".35" stroke-dasharray="2 5" stroke-width="3"/>
+<g opacity=".4">${fth(100,16,7,40,-1,g1,2)}${fth(100,16,7,40,1,g1,2)}</g>${emb}${plume}
+<path d="M${100-sw-26} 240L${100-sw-6} 118Q100 98 ${100+sw+6} 118L${100+sw+26} 240Z" fill="#43070E"/><path d="M${100-sw-12} 240L${100-sw+2} 130M${100+sw+12} 240L${100+sw-2} 130M${100-sw-20} 230L${100-sw-4} 140" stroke="#7a0c18" stroke-width="2" opacity=".7"/>
+<g transform="${flip?'translate(200 0) scale(-1 1)':''}">${W}${arm(cx+2,150,34,170)}${fist(34,172)}${arm(100+rx-2,150,152,198)}${fist(152,204)}</g>
+<path d="M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z" fill="${N}" opacity=".5"/>
+${eagle}
+${[200,212,224].map(y=>`<rect x="${112-sw}" y="${y}" width="${2*sw-24}" height="9" rx="3" fill="${F}" stroke="${K}"/>`).join('')}
+<rect x="${106-sw}" y="188" width="${2*sw-12}" height="8" fill="${F}" stroke="${K}"/><circle cx="100" cy="196" r="13" fill="${g3}" stroke="${g1}" stroke-width="1.5"/><circle cx="100" cy="196" r="10.5" fill="none" stroke="${g1}" stroke-width="2.6" stroke-dasharray="2 1.6"/><circle cx="100" cy="195" r="6" fill="#e9dfc8"/><circle cx="97.8" cy="194" r="1.3" fill="#222"/><circle cx="102.2" cy="194" r="1.3" fill="#222"/><path d="M98 198.5h4" stroke="#222" stroke-width="1.2"/>
+<path d="M90 214h20l-4 26h-12z" fill="${pl}" stroke="${K}"/>
+<use href="#${u}pd"/><use href="#${u}pd" transform="translate(200 0) scale(-1 1)"/>
+<path d="M82 112Q100 103 118 112L124 128Q100 119 76 128Z" fill="${H}" stroke="${K}"/><circle cx="100" cy="119" r="3" fill="${gem}" stroke="${g1}"/>
+<path d="${hm}" fill="${H}" stroke="${K}" stroke-width="1.5"/><path d="${hm}" fill="${N}" opacity=".6"/><path d="M100 49V80M88 58Q82 76 83 98" stroke="${g1}" stroke-width="1.6" fill="none" opacity=".8"/>${crest}
+<path d="M76 74Q100 67 124 74V81Q100 76 76 81Z" fill="${F}" stroke="${K}"/><circle cx="100" cy="72" r="2.6" fill="${gem}" stroke="${g1}"/>
+<path d="M80 81Q100 76 120 81L118 89Q100 85 82 89Z" fill="#050203"/>
+<circle cx="91" cy="84" r="9" fill="url(#${u}e)" class="eye"/><circle cx="109" cy="84" r="9" fill="url(#${u}e)" class="eye"/><ellipse cx="91" cy="84" rx="4" ry="1.7" fill="#ff5050"/><ellipse cx="109" cy="84" rx="4" ry="1.7" fill="#ff5050"/>
+<path d="M76 84L82 90L85 109L79 107Z" fill="${g3}" stroke="${K}"/><path d="M124 84L118 90L115 109L121 107Z" fill="${g3}" stroke="${K}"/>
+<path d="M82 90Q100 86 118 90L115 106Q100 112 85 106Z" fill="${F}" stroke="${K}"/>${slits}
+<circle cx="76" cy="92" r="4.2" fill="${F}" stroke="${K}"/><circle cx="124" cy="92" r="4.2" fill="${F}" stroke="${K}"/><circle cx="76" cy="92" r="1.6" fill="${gem}"/><circle cx="124" cy="92" r="1.6" fill="${gem}"/>
+<rect width="200" height="240" fill="url(#${u}v)"/></svg>`}
 /* ---------- posts (Post.txt) ---------- */
-const parse=t=>[...t.replace(/\r/g,'').matchAll(/^[ \t]*\$([\s\S]*?)\$[ \t]*$/gm)].map(m=>m[1].trim()).filter(Boolean);
+const parse=t=>{t=t.replace(/\r/g,'');const un=x=>x.trim().replace(/^\$\s*([\s\S]*?)\s*\$$/,'$1').trim();
+ if(/^[ \t]*\$[ \t]*$/m.test(t))return t.split(/^[ \t]*\$[ \t]*$/m).map(un).filter(Boolean);
+ return[...t.matchAll(/^[ \t]*\$([\s\S]*?)\$[ \t]*$/gm)].map(m=>m[1].trim()).filter(Boolean)};
 const URLRE=/https?:\/\/[^\s<>"']+/g,IMGX=/\.(png|jpe?g|gif|webp|avif|svg)$/i,VIDX=/\.(mp4|webm|ogv|mov)$/i,AUDX=/\.(mp3|wav|ogg|m4a|flac|aac)$/i;
 function classify(raw){raw=raw.replace(/[.,;:!?)]+$/,'');let u;try{u=new URL(raw)}catch{return null}if(!/^https?:$/.test(u.protocol))return null;
  let href=u.href,orig=null,host=u.hostname.replace(/^www\./,'');
@@ -76,7 +114,7 @@ try{const c=localStorage.getItem('ac_posts');if(c){posts=parse(c);lastText=c}}ca
 const cnt=k=>posts.reduce((n,t)=>n+[...t.matchAll(URLRE)].filter(m=>{const c=classify(m[0]);return c&&c.k===k}).length,0);
 const stat=(v,l)=>h('div',{class:'stat'},h('b',{text:String(v)}),h('small',{text:l}));
 function buildMain(){const v=$('#v-main');v.replaceChildren(
- h('div',{class:'hero frame'},h('figure',{},h('img',{src:IMG,alt:'Adeptus Custodes in golden auramite armor with a crimson plume',width:1254,height:1254,onerror:"this.alt='Primary portrait could not be loaded'"})),
+ h('div',{class:'hero frame spin'},h('figure',{class:'tilt'},h('img',{src:IMG,alt:'Adeptus Custodes in golden auramite armor with a crimson plume',width:1254,height:1254,onerror:"this.alt='Primary portrait could not be loaded'"})),
  h('div',{},h('h1',{text:'ADEPTUS CUSTODES'}),h('p',{class:'tag',text:'THE EMPEROR\'S PERSONAL GUARDIANS'}),
   h('dl',{},...[['Organization','Adeptus Custodes'],['Faction','Imperium of Man'],['Allegiance','The Emperor of Mankind'],['Classification',"The Emperor's Personal Guardians"],['Homeworld','Terra'],['Primary Duty','Protection of the Emperor.']].flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})])),
   h('p',{text:'Golden-armoured sentinels of the Throne, sworn to a single duty. Below, an unending host of Custodians awaits.'}),h('div',{class:'stats',id:'ms'}),h('a',{class:'btn',href:'#/infinite',text:'∞ Enter Infinite Profiles'}))),
@@ -89,10 +127,10 @@ function renderWall(){const ms=$('#ms'),pt=$('#pt'),w=$('#wall');if(!ms)return;
 async function load(){try{const r=await fetch(PURL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();fail=false;stamp=new Date();
   if(t!==lastText){lastText=t;posts=parse(t);try{localStorage.setItem('ac_posts',t)}catch{}renderWall()}else renderWall()}catch{fail=true;renderWall()}}
 /* ---------- feed ---------- */
-let nextId=1n,spacer,feed,sent,io;const BATCH=10,MAXC=60;
-const mk=(id,big)=>{const g=gen(id);return h('article',{class:'card frame','data-id':id},h('div',{class:'pt',html:''}),h('div',{class:'ci'},h('span',{class:'id',text:'PROFILE ID '+id}),h('h3',{text:g.nm}),h('span',{class:'tag',text:g.rk+' · '+g.des+' · '+g.host}),h('p',{text:g.bio}),h('p',{class:'act',text:g.posts[0]}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS')),h('a',{class:'btn',href:'#/profile/'+id,text:'View Profile'})))};
+let nextId=1n,spacer,feed,sent,io;const BATCH=10,MAXC=40;
+const mk=(id,big)=>{const g=gen(id);return h('article',{class:'card frame tilt','data-id':id},h('div',{class:'pt',html:''}),h('div',{class:'ci'},h('span',{class:'id',text:'PROFILE ID '+id}),h('h3',{text:g.nm}),h('span',{class:'tag',text:g.rk+' · '+g.des+' · '+g.host}),h('p',{text:g.bio}),h('p',{class:'act',text:g.posts[0]}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS')),h('a',{class:'btn',href:'#/profile/'+id,text:'View Profile'})))};
 function addBatch(){const f=document.createDocumentFragment();for(let i=0;i<BATCH;i++){const id=nextId.toString();nextId++;const c=mk(id);c.firstChild.innerHTML=portrait(id);f.append(c)}feed.insertBefore(f,sent);
- const cards=feed.querySelectorAll('.card');if(cards.length>MAXC){let hgt=0;for(let i=0;i<20;i++){hgt+=cards[i].offsetHeight+22;cards[i].remove()}spacer.style.height=(parseFloat(spacer.style.height||0)+hgt)+'px'}}
+ const cards=feed.querySelectorAll('.card');if(cards.length>MAXC){let hgt=0;for(let i=0;i<16;i++){hgt+=cards[i].offsetHeight+22;cards[i].remove()}spacer.style.height=(parseFloat(spacer.style.height||0)+hgt)+'px'}}
 function buildFeed(){const v=$('#v-feed');
  const inp=h('input',{type:'search',placeholder:'Search ID, name, rank, host…','aria-label':'Search profiles',autocomplete:'off',inputmode:'search'}),res=h('div',{id:'res',class:'frame',hidden:''});
  v.append(h('a',{class:'back',href:'#/',text:'← Return to Main Profile'}),h('div',{class:'search'},h('svg',{viewBox:'0 0 20 20'}),inp),res);
@@ -100,7 +138,6 @@ function buildFeed(){const v=$('#v-feed');
  spacer=h('div');feed=h('div');sent=h('div',{style:'height:1px'});feed.append(sent);v.append(spacer,feed);addBatch();addBatch();
  io=new IntersectionObserver(e=>{if(e[0].isIntersecting)addBatch()},{rootMargin:'1500px'});io.observe(sent);
  if(!('IntersectionObserver' in window))addEventListener('scroll',()=>{if(innerHeight+scrollY>document.body.scrollHeight-1500)addBatch()},{passive:true});
- if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){feed.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const b=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*5+'deg');c.style.setProperty('--rx',(.5-(e.clientY-b.top)/b.height)*4+'deg')});feed.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}})}
  let tok=0,tm;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>search(inp.value.trim(),res,++tok,()=>tok),180)})}
 const row=(g)=>{const a=h('a',{class:'res',href:'#/profile/'+g.id},h('span',{html:portrait(g.id,44)}),h('span',{},h('b',{text:g.nm}),h('small',{text:'ID '+g.id+' · '+g.rk+' · '+g.host})));return a};
 function search(q,res,my,cur){res.replaceChildren();if(!q){res.hidden=true;return}res.hidden=false;
@@ -111,7 +148,7 @@ function search(q,res,my,cur){res.replaceChildren();if(!q){res.hidden=true;retur
 /* ---------- profile page ---------- */
 function buildProf(id){const g=gen(id),v=$('#v-prof');
  v.replaceChildren(h('a',{class:'back',href:'#/infinite',text:'← Return to Infinite Profiles'}),
- h('div',{class:'big frame'},h('div',{class:'frame',html:portrait(id)}),h('div',{},h('span',{class:'id',text:'PROFILE ID '+id}),h('h1',{text:g.nm}),
+ h('div',{class:'big frame spin'},h('div',{class:'frame',html:portrait(id)}),h('div',{},h('span',{class:'id',text:'PROFILE ID '+id}),h('h1',{text:g.nm}),
   h('dl',{},...[['Rank',g.rk],['Designation',g.des],['Shield Host',g.host],['Faction','Imperium of Man'],['Homeworld','Terra']].flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})])),h('p',{text:g.bio}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS'),stat(g.posts.length,'RECORDS'),stat(0,'MEDIA')))),
  h('h2',{text:'POSTS'}),...g.posts.map((t,i)=>post(t,'ENTRY '+(i+1))),h('h2',{text:'ACTIVITY RECORDS'}),...g.posts.map((t,i)=>h('p',{class:'act',text:'Record '+(i+1)+': '+t})),h('h2',{text:'MEDIA'}),h('p',{class:'tag',text:'No media records for this Custodian.'}))}
 /* ---------- router ---------- */
@@ -124,3 +161,12 @@ function route(){sc[cur]=scrollY;const hs=location.hash||'#/',p=hs.replace(/^#\/
 buildMain();renderWall();route();addEventListener('hashchange',route);
 load();setInterval(()=>{if(!document.hidden)load()},60000);
 const off=()=>$('#ld').classList.add('off');setTimeout(off,900);
+
+/* ---------- atmosphere, tilt, parallax ---------- */
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(pointer:fine)').matches,lite=reduced||(navigator.hardwareConcurrency||8)<=3||(navigator.deviceMemory||4)<=2;
+if(lite)document.body.classList.add('lite');
+const bgl=h('div',{id:'bg'},h('div',{id:'sm'}));document.body.prepend(bgl);
+if(!lite){const e=h('div',{id:'em'});for(let i=0;i<(innerWidth<700?6:16);i++){const x=h('span');x.style.cssText=`left:${Math.random()*100}%;--s:${2+Math.random()*3}px;--d:${9+Math.random()*10}s;--l:-${Math.random()*14}s;--x:${(Math.random()-.5)*120}px`;e.append(x)}bgl.append(e);
+ let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{bgl.style.setProperty('--sy',scrollY);tk=0})},{passive:true})}
+if(fine&&!reduced){document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tilt');if(!c)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;c.style.setProperty('--ry',(x-.5)*10+'deg');c.style.setProperty('--rx',(.5-y)*8+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
+ document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.tilt');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}})}
