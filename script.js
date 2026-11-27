@@ -41,7 +41,7 @@ function genProfile(id) {
   p.acts = [0, 1, 2].map(() => `${pick(DUTIES)} ${pick(PLACES)} — M${30 + Math.floor(r() * 12)}.${String(Math.floor(r() * 1000)).padStart(3, '0')}`);
   p.posts = [`The watch continues. ${p.host} stands ready.`, `Report ${Math.floor(r() * 9000)}: all wards intact.`];
   p.media = [['Vox audio logs', Math.floor(r() * 12)], ['Pict-captures', Math.floor(r() * 40)], ['Vid-records', Math.floor(r() * 9)]];
-  if (profCache.size > 3000) profCache.clear();
+  if (profCache.size > 9000) profCache.clear();
   profCache.set(k, p); return p;
 }
 
@@ -95,60 +95,83 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 
-/* ===== Infinite feed ===== */
-let nextId = 1n, started = false, busy = false;
+/* ===== Infinite feed (masonry columns) ===== */
+let nextId = 1n, started = false, busy = false, cols = [], nodes = [], ncol = 0;
 const feed = $('#feed'), sentinel = $('#sentinel');
-function cardFor(p) {
-  const a = el('a', 'pc'); a.href = '#/profile/' + p.id; a.dataset.id = p.id.toString();
-  a.appendChild(art(p));
-  const i = el('div', 'in'); i.append(el('div', 'id', '№ ' + p.id.toString()), el('h3', '', p.name), el('p', '', p.rank + ' · ' + p.host), el('p', '', p.des));
+const colCount = () => innerWidth < 520 ? 2 : innerWidth < 860 ? 3 : innerWidth < 1200 ? 4 : 5;
+function place(n) { let m = cols[0]; for (const c of cols) if (c.offsetHeight < m.offsetHeight) m = c; m.appendChild(n); }
+function buildCols() { ncol = colCount(); feed.replaceChildren(); cols = []; for (let i = 0; i < ncol; i++) { const c = el('div', 'col'); feed.appendChild(c); cols.push(c); } nodes.forEach(place); }
+function cardFor(p, tag) {
+  const a = el('a', 'pc'); a.href = '#/profile/' + p.id; a.dataset.id = p.id.toString(); a.appendChild(art(p));
+  if (tag) a.appendChild(el('span', 'tg', tag));
+  const i = el('div', 'in'), L = 55 + Number(p.id % 3n) * 55;
+  i.append(el('div', 'id', 'ID//' + p.id.toString()), el('h3', '', p.name), el('p', 'rk', p.rank + ' · ' + p.host), el('p', '', p.bio.slice(0, L) + '…'), el('div', 'des', p.des));
   a.appendChild(i); return a;
 }
 function addBatch(n) {
-  const f = document.createDocumentFragment();
-  for (let i = 0; i < n; i++) { try { f.appendChild(cardFor(genProfile(nextId))); } catch (e) { console.error(e); } nextId += 1n; }
-  feed.appendChild(f); updateStats();
+  for (let i = 0; i < n; i++) { try { const c = cardFor(genProfile(nextId)); nodes.push(c); place(c); } catch (e) { console.error(e); } nextId += 1n; }
+  updateStats();
 }
 function fill() {
   if (busy || views.archive.hidden) return; busy = true;
   requestAnimationFrame(() => {
-    let n = 0;
-    while (sentinel.getBoundingClientRect().top < innerHeight + 2000 && n++ < 4) addBatch(18);
+    if (colCount() !== ncol) buildCols();
+    let n = 0; while (sentinel.getBoundingClientRect().top < innerHeight + 2000 && n++ < 4) addBatch(16);
     busy = false;
   });
 }
 function startFeed() {
-  if (!started) { started = true; addBatch(24);
+  if (!started) { started = true; buildCols(); addBatch(24);
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) fill(); }, { rootMargin: '2000px' }).observe(sentinel);
-    window.addEventListener('scroll', fill, { passive: true }); window.addEventListener('resize', fill);
-    setInterval(fill, 700);
+    window.addEventListener('scroll', fill, { passive: true }); window.addEventListener('resize', fill); setInterval(fill, 700);
   }
   fill();
 }
 
 /* ===== Search ===== */
-const results = $('#results');
-$('#sform').addEventListener('submit', e => { e.preventDefault(); search($('#q').value.trim()); });
-$('#q').addEventListener('input', () => { const v = $('#q').value.trim(); if (!v) results.hidden = true; else clearTimeout(search.t), search.t = setTimeout(() => search(v), 250); });
-function row(p) { const a = el('a', 'row'); a.href = '#/profile/' + p.id; a.appendChild(art(p)); const d = el('div'); d.append(el('div', 'id', '№ ' + p.id), el('b', '', p.name), el('div', '', p.rank + ' · ' + p.host)); a.appendChild(d); return a; }
-function search(q) {
-  results.replaceChildren(); results.hidden = false;
-  if (!q) { results.hidden = true; return; }
-  if (/^\d+$/.test(q)) {
-    const id = BigInt(q.replace(/^0+(?=\d)/, ''));
-    if (id >= 1n) { results.appendChild(el('h3', '', 'Exact match for ID ' + id)); results.appendChild(row(genProfile(id))); return; }
-  }
-  const t = q.toLowerCase(), words = t.split(/\s+/), out = [];
-  for (let i = 1n; i <= 4000n && out.length < 24; i++) {
-    const p = genProfile(i), hay = (p.name + ' ' + p.rank + ' ' + p.host + ' ' + p.des + ' ' + p.bio).toLowerCase();
-    if (words.every(w => hay.includes(w))) out.push(p);
-  }
-  if (!out.length) { // fuzzy: any word matches
-    for (let i = 1n; i <= 4000n && out.length < 12; i++) { const p = genProfile(i), hay = (p.name + ' ' + p.rank + ' ' + p.host).toLowerCase(); if (words.some(w => w.length > 2 && hay.includes(w))) out.push(p); }
-  }
-  results.appendChild(el('h3', '', out.length ? 'Results (searched profiles 1–4000)' : 'No match in profiles 1–4000. Try a name, rank, Shield Host, or an ID number.'));
-  out.forEach(p => results.appendChild(row(p)));
+const results = $('#results'), qi = $('#q');
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim();
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = []; for (let i = 0; i <= a.length; i++) d[i] = [i]; for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+const FN = FIRST.map(norm), LN = LAST.map(norm);
+function tokScore(t, p) {
+  if (!p._n) p._n = { nw: norm(p.name).split(' '), o: norm(p.rank + ' ' + p.host + ' ' + p.des + ' ' + p.bio) };
+  let s = 0;
+  for (const w of p._n.nw) { if (w === t) s = Math.max(s, 4); else if (w.startsWith(t)) s = Math.max(s, 3); else if (t.length > 2 && w.includes(t)) s = Math.max(s, 2); else if (t.length > 3 && lev(w, t) <= (t.length > 6 ? 2 : 1)) s = Math.max(s, 1.5); }
+  if (!s && t.length > 1 && p._n.o.includes(t)) s = 1;
+  return s;
 }
+function showResults(title, items) {
+  results.replaceChildren(); results.hidden = false;
+  const h = el('div', 'rhead'), c = el('button', '', 'Clear'); c.type = 'button'; c.onclick = () => { qi.value = ''; results.hidden = true; };
+  h.append(el('span', '', title), c); results.appendChild(h);
+  const g = el('div', 'rgrid'); items.forEach(([p, t]) => g.appendChild(cardFor(p, t))); if (items.length) results.appendChild(g);
+}
+function search(q) {
+  q = q.trim(); if (!q) { results.hidden = true; return; }
+  const m = q.match(/^(?:profile|id|no|number|num)?[\s.#:№-]*(\d+)$/i);
+  if (m) {
+    const id = BigInt(m[1].replace(/^0+(?=\d)/, ''));
+    if (id < 1n) return showResults('Profile IDs start at 1.', []);
+    const it = [[genProfile(id), 'EXACT']]; if (id > 1n) it.push([genProfile(id - 1n), 'PREV']); it.push([genProfile(id + 1n), 'NEXT']);
+    return showResults('Exact match: Profile ' + id, it);
+  }
+  const toks = norm(q).split(' ').filter(Boolean);
+  if (!toks.length) return showResults('Type a name, rank, Shield Host or ID number.', []);
+  const cand = new Map(), add = p => cand.set(p.id.toString(), p);
+  for (let i = 1n; i <= 3000n; i++) add(genProfile(i));
+  const F = new Set(), L = new Set();
+  toks.forEach(t => { if (/^\d+$/.test(t)) { const id = BigInt(t); if (id >= 1n) add(genProfile(id)); return; } FN.forEach((n, k) => { if (n.startsWith(t) || (t.length > 3 && lev(n, t) <= 1)) F.add(k); }); LN.forEach((n, k) => { if (n.startsWith(t) || (t.length > 3 && lev(n, t) <= 1)) L.add(k); }); });
+  if (F.size || L.size) { const FF = F.size ? [...F] : [...Array(40).keys()], LL = L.size ? [...L] : [...Array(40).keys()]; for (let c = 0n; c < 3n; c++) for (const f of FF) for (const l of LL) add(genProfile(BigInt(f + 40 * l + 1) + 1600n * c)); }
+  const full = [], part = [];
+  cand.forEach(p => { let tot = 0, hit = 0; for (const t of toks) { const v = /^\d+$/.test(t) ? (p.id.toString() === t.replace(/^0+(?=\d)/, '') ? 5 : 0) : tokScore(t, p); if (v > 0) hit++; tot += v; } if (hit === toks.length) full.push([tot, p]); else if (hit) part.push([tot, p]); });
+  const srt = a => a.sort((x, y) => y[0] - x[0] || (x[1].id < y[1].id ? -1 : 1)).slice(0, 48).map(x => [x[1], null]);
+  if (full.length) { const r = srt(full); return showResults(r.length + ' results for “' + q + '”', r); }
+  if (part.length) { const r = srt(part); return showResults('No exact match. Closest records for “' + q + '”', r); }
+  showResults('Nothing found for “' + q + '”. Try a name (Aurelian), a rank (Warden), a Shield Host (Solar Watch) or an ID number.', []);
+}
+$('#sform').addEventListener('submit', e => { e.preventDefault(); search(qi.value); });
+qi.addEventListener('input', () => { clearTimeout(search.t); search.t = setTimeout(() => search(qi.value), 200); });
+qi.addEventListener('keydown', e => { if (e.key === 'Escape') { qi.value = ''; results.hidden = true; } });
 
 /* ===== Detail ===== */
 function showDetail(id) {
@@ -247,8 +270,9 @@ function renderPost(text, i) {
 let totals = { photo: 0, video: 0, audio: 0 };
 function renderWall() {
   const f = document.createDocumentFragment(); totals = { photo: 0, video: 0, audio: 0 };
-  posts.forEach((p, i) => { try { const a = renderPost(p, i); for (const k in totals) totals[k] += a._counts[k]; f.appendChild(a); } catch (e) { console.error(e); } });
-  wall.replaceChildren(f); if (!posts.length) wall.appendChild(el('p', 'note', 'No posts found in Post.txt yet.')); updateStats();
+  const pf = ($('#pq').value || '').trim().toLowerCase(); let shown = 0;
+  posts.forEach((p, i) => { try { const a = renderPost(p, i); for (const k in totals) totals[k] += a._counts[k]; if (!pf || p.toLowerCase().includes(pf)) { f.appendChild(a); shown++; } } catch (e) { console.error(e); } });
+  wall.replaceChildren(f); if (!shown) wall.appendChild(el('p', 'note', posts.length ? 'No posts match your search.' : 'No posts found in Post.txt yet.')); updateStats();
 }
 let loading = false;
 async function loadPosts() {
@@ -263,6 +287,7 @@ async function loadPosts() {
   } catch (e) { $('#err').hidden = false; $('#sync').textContent = lastOK ? 'Last updated ' + lastOK.toLocaleTimeString() : 'Not loaded'; }
   loading = false;
 }
+$('#pq').addEventListener('input', () => { clearTimeout(renderWall.t); renderWall.t = setTimeout(renderWall, 200); });
 $('#refresh').addEventListener('click', loadPosts);
 setInterval(() => { if (!document.hidden) loadPosts(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && lastOK && Date.now() - lastOK > 30000) loadPosts(); });
