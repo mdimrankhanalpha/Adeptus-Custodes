@@ -10,20 +10,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l25 9v20c0 15-11 24-25 29C18 56 7 47 7 32V12z' fill='%2343070e' stroke='%23d5a13b' stroke-width='4'/%3E%3Cpath d='M32 14l4 13 13 5-13 5-4 13-4-13-13-5 13-5z' fill='%23ffd477'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div id="loader" aria-hidden="true"><div class="seal"></div><p>OPENING THE GOLDEN ARCHIVE</p><div class="bar"><i></i></div></div>
+<div id="loader" aria-hidden="true"><div class="orbit"><div class="seal"></div></div><p>OPENING THE GOLDEN ARCHIVE</p><div class="bar"><i></i></div></div>
 <a class="skip" href="#main" data-skip>Skip to content</a>
-<div id="bg" aria-hidden="true"><div class="grid"></div><div class="ring"></div><div class="sky"></div><div id="embers"></div></div>
+<div id="bg" aria-hidden="true"><div class="grid"></div><div class="rays"></div><div class="smoke a"></div><div class="smoke b"></div><div class="ring"></div><div class="sky"></div><div class="scan"></div></div>
+<canvas id="sparks" aria-hidden="true"></canvas>
+<div id="progress" aria-hidden="true"></div>
 
 <header class="top">
   <a class="brand" href="#/"><span class="sigil"></span><span><b>ADEPTUS CUSTODES</b><small>Infinite Imperial War Archive</small></span></a>
-  <a class="inf" href="#/archive" aria-label="Infinite Profiles"><span class="sym">∞</span><span>Infinite Profiles</span></a>
+  <a class="inf" href="#/archive" aria-label="Infinite Profiles"><svg class="lemn" viewBox="0 0 64 32" aria-hidden="true" focusable="false"><path class="t" d="M32 16C26 8 21 5 15 5 8 5 4 10 4 16s4 11 11 11c6 0 11-3 17-11s11-11 17-11c7 0 11 5 11 11s-4 11-11 11c-6 0-11-3-17-11z"/><path class="f" pathLength="100" d="M32 16C26 8 21 5 15 5 8 5 4 10 4 16s4 11 11 11c6 0 11-3 17-11s11-11 17-11c7 0 11 5 11 11s-4 11-11 11c-6 0-11-3-17-11z"/></svg><span>Infinite Profiles</span></a>
   <nav aria-label="Sections">
-    <a href="#/" data-nav="home">Profile</a>
-    <a href="#/achievements" data-nav="achievements">Achievements</a>
-    <a href="#/history" data-nav="history">History</a>
+    <a href="#/" data-nav="home">Posts</a>
     <a href="#/media" data-nav="media">Media Wall</a>
     <a href="#/hosts" data-nav="hosts">Shield Hosts</a>
     <button type="button" id="fx" aria-pressed="false">Effects: full</button>
@@ -35,17 +35,28 @@
 <section id="v-home" class="view">
   <div class="hero">
     <figure class="holo tilt">
+      <div class="halo" aria-hidden="true"></div>
       <div class="frame">
         <img id="mainPortrait" src="https://raw.githubusercontent.com/mdimrankhanalpha/Adeptus-Custodes/main/file_00000000813c821196916ea95925187e.png" alt="Adeptus Custodes warrior in ornate golden armour with a red plume and crimson cape" width="1254" height="1254" fetchpriority="high" decoding="async">
+        <span class="shine" aria-hidden="true"></span>
         <span class="imgfail" hidden>Portrait could not be loaded. <button type="button" id="retryImg">Retry</button></span>
       </div>
-      <figcaption>Primary identification record</figcaption>
-    </figure>
+      </figure>
     <div class="ident">
-      <p class="flag">Permanent primary profile</p>
       <h1>ADEPTUS<br>CUSTODES</h1>
-      <p class="lead">The Emperor's personal guardians. The Ten Thousand stand watch over Terra and the Imperial Palace, each warrior individually shaped and sworn to the Golden Throne.</p>
-      <dl class="panel data">
+      <p class="creed">The Emperor protects</p>
+      <div class="tabs" role="group" aria-label="Profile information">
+        <button type="button" class="btn ghost" data-panel="details" aria-expanded="false" aria-controls="p-details">Details</button>
+        <button type="button" class="btn ghost" data-panel="achievements" aria-expanded="false" aria-controls="p-achievements">Achievements</button>
+        <button type="button" class="btn ghost" data-panel="history" aria-expanded="false" aria-controls="p-history">History</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-details" class="drawer" hidden>
+    <h2 class="rule">Description</h2>
+    <p class="lead">The Emperor's personal guardians. The Ten Thousand stand watch over Terra and the Imperial Palace, each warrior individually shaped and sworn to the Golden Throne.</p>
+    <dl class="panel data">
         <div><dt>Organization</dt><dd>Adeptus Custodes</dd></div>
         <div><dt>Faction</dt><dd>Imperium of Man</dd></div>
         <div><dt>Allegiance</dt><dd>The Emperor of Mankind</dd></div>
@@ -54,25 +65,27 @@
         <div><dt>Homeworld</dt><dd>Terra</dd></div>
         <div class="wide"><dt>Primary duty</dt><dd>Protection of the Emperor and the Imperial Palace.</dd></div>
       </dl>
-      <div class="actions">
-        <button type="button" class="btn" data-scroll="wall">Open activity wall</button>
-        <a class="btn ghost" href="#/achievements">Service archive</a>
-        <a class="btn ghost" href="#/history">Historical records</a>
-      </div>
-    </div>
+    <h2 class="rule">Archive statistics</h2>
+    <div class="stats" id="stats"></div>
+    <h2 class="rule">Links and channels</h2>
+    <div class="links" id="social"></div>
+    <button type="button" class="btn small close" data-close>Close details</button>
+  </div>
+  <div id="p-achievements" class="drawer" hidden>
+    <h2 class="rule">Established lore <span class="tag lore">Summarised canon</span></h2><div id="achLore" class="cards"></div>
+    <h2 class="rule">Archive honours <span class="tag fan">Fan fiction — not canon</span></h2><div id="achFan" class="cards"></div>
+    <button type="button" class="btn small close" data-close>Close achievements</button>
+  </div>
+  <div id="p-history" class="drawer" hidden>
+    <h2 class="rule">Historical records <span class="tag lore">Summarised canon</span></h2><ol id="timeline" class="timeline"></ol>
+    <button type="button" class="btn small close" data-close>Close history</button>
   </div>
 
-  <h2 class="rule">Archive statistics</h2>
-  <div class="stats" id="stats"></div>
-
-  <h2 class="rule">Links and channels</h2>
-  <div class="links" id="social"></div>
-
   <div id="wall">
-    <h2 class="rule">Activity wall</h2>
-    <div class="feedbar panel">
+    <h2 class="rule">Posts</h2>
+    <div class="feedbar">
       <p id="postStatus" role="status">Retrieving Post.txt…</p>
-      <button type="button" class="btn small" id="refresh">Refresh records</button>
+      <button type="button" class="btn small ghost" id="refresh">Refresh</button>
       <button type="button" class="btn small ghost" id="order">Order: file order</button>
     </div>
     <div id="posts" class="posts"></div>
@@ -97,17 +110,6 @@
 
 <section id="v-profile" class="view" hidden></section>
 
-<section id="v-achievements" class="view" hidden>
-  <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Service Archive</h1><p>Published Warhammer 40,000 lore and this site's invented honours are kept in separate ledgers.</p></div>
-  <h2 class="rule">Established lore <span class="tag lore">Summarised canon</span></h2><div id="achLore" class="cards"></div>
-  <h2 class="rule">Archive honours <span class="tag fan">Fan fiction — not canon</span></h2><div id="achFan" class="cards"></div>
-</section>
-
-<section id="v-history" class="view" hidden>
-  <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Historical Records</h1><p>A short timeline of established setting lore. <span class="tag lore">Summarised canon</span></p></div>
-  <ol id="timeline" class="timeline"></ol>
-</section>
-
 <section id="v-media" class="view" hidden>
   <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Media Wall</h1><p>Photographs, video, audio and links found in Post.txt.</p></div>
   <div class="filters" id="filters"></div>
@@ -126,6 +128,6 @@
   <p>Unofficial fan project. Warhammer 40,000 and Adeptus Custodes belong to Games Workshop, which does not endorse this site.</p>
 </footer>
 <noscript><p class="noscript">This archive needs JavaScript to open its records.</p></noscript>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>
