@@ -1,43 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Adeptus Custodes — The Golden Legion Archive</title>
-<meta name="theme-color" content="#050507">
-<meta name="description" content="Imperial personnel archive of the Adeptus Custodes, the Emperor's personal guardians.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23070709'/%3E%3Ctext x='12' y='18' font-size='18' text-anchor='middle' fill='%23d4a843'%3E%E2%88%9E%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>ADEPTUS CUSTODES — The Golden Legion</title>
+<meta name="description" content="Adeptus Custodes — an unofficial fan archive: profile, records and an endless Custodian register.">
+<meta name="theme-color" content="#080708">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: 'self'; media-src https: data: 'self'; connect-src 'self' https://raw.githubusercontent.com; frame-src https://www.youtube-nocookie.com https://www.facebook.com; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l25 9v20c0 15-11 24-25 29C18 56 7 47 7 32V12z' fill='%2343070e' stroke='%23d5a13b' stroke-width='4'/%3E%3Cpath d='M32 14l4 13 13 5-13 5-4 13-4-13-13-5 13-5z' fill='%23ffd477'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="embers" aria-hidden="true"></canvas>
-<div class="scan" aria-hidden="true"></div>
+<div id="loader" aria-hidden="true"><div class="seal"></div><p>OPENING THE GOLDEN ARCHIVE</p><div class="bar"><i></i></div></div>
+<a class="skip" href="#main" data-skip>Skip to content</a>
+<div id="bg" aria-hidden="true"><div class="grid"></div><div class="ring"></div><div class="sky"></div><div id="embers"></div></div>
 
 <header class="top">
-  <a class="brand" href="#/" aria-label="Main profile">
-    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 2l12 5v9c0 7-5 11-12 14C9 27 4 23 4 16V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 9l5 4-5 11-5-11z" fill="currentColor" opacity=".85"/></svg>
-    <span>The Golden Legion</span>
-  </a>
-  <a id="infBtn" class="inf" href="#/infinite" aria-label="Open Infinite Profiles" title="Infinite Profiles">
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 12c-2-3-4-4.5-6-4.5a4.5 4.5 0 100 9c2 0 4-1.5 6-4.5s4-4.5 6-4.5a4.5 4.5 0 110 9c-2 0-4-1.5-6-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-  </a>
+  <a class="brand" href="#/"><span class="sigil"></span><span><b>ADEPTUS CUSTODES</b><small>Infinite Imperial War Archive</small></span></a>
+  <a class="inf" href="#/archive" aria-label="Infinite Profiles"><span class="sym">∞</span><span>Infinite Profiles</span></a>
+  <nav aria-label="Sections">
+    <a href="#/" data-nav="home">Profile</a>
+    <a href="#/achievements" data-nav="achievements">Achievements</a>
+    <a href="#/history" data-nav="history">History</a>
+    <a href="#/media" data-nav="media">Media Wall</a>
+    <a href="#/hosts" data-nav="hosts">Shield Hosts</a>
+    <button type="button" id="fx" aria-pressed="false">Effects: full</button>
+  </nav>
 </header>
 
-<main>
-<!-- MAIN PROFILE (always first) -->
-<section id="vMain" class="view">
-  <article class="panel dossier">
-    <div class="pfp"><div class="halo"></div><img id="mainImg" alt="Adeptus Custodes: golden Custodian in auramite armour with crimson plume and guardian spear" decoding="async" fetchpriority="high"></div>
+<main id="main" tabindex="-1">
+
+<section id="v-home" class="view">
+  <div class="hero">
+    <figure class="holo tilt">
+      <div class="frame">
+        <img id="mainPortrait" src="https://raw.githubusercontent.com/mdimrankhanalpha/Adeptus-Custodes/main/file_00000000813c821196916ea95925187e.png" alt="Adeptus Custodes warrior in ornate golden armour with a red plume and crimson cape" width="1254" height="1254" fetchpriority="high" decoding="async">
+        <span class="imgfail" hidden>Portrait could not be loaded. <button type="button" id="retryImg">Retry</button></span>
+      </div>
+      <figcaption>Primary identification record</figcaption>
+    </figure>
     <div class="ident">
-      <p class="kicker">Imperial personnel record · primary file</p>
-      <h1 class="name">ADEPTUS CUSTODES</h1>
-      <p class="role">The Emperor's Personal Guardians</p>
-      <p class="lore">Born of the Emperor's own genecraft, the Legio Custodes stand vigil in the Imperial Palace on Terra. Taller and far older than any Astartes, they keep the Golden Throne through the long dark, sworn to a single duty: the Emperor lives, and no hand shall reach him.</p>
-      <dl class="facts">
-        <div><dt>Name</dt><dd>ADEPTUS CUSTODES</dd></div>
+      <p class="flag">Permanent primary profile</p>
+      <h1>ADEPTUS<br>CUSTODES</h1>
+      <p class="lead">The Emperor's personal guardians. The Ten Thousand stand watch over Terra and the Imperial Palace, each warrior individually shaped and sworn to the Golden Throne.</p>
+      <dl class="panel data">
         <div><dt>Organization</dt><dd>Adeptus Custodes</dd></div>
         <div><dt>Faction</dt><dd>Imperium of Man</dd></div>
         <div><dt>Allegiance</dt><dd>The Emperor of Mankind</dd></div>
@@ -46,59 +54,78 @@
         <div><dt>Homeworld</dt><dd>Terra</dd></div>
         <div class="wide"><dt>Primary duty</dt><dd>Protection of the Emperor and the Imperial Palace.</dd></div>
       </dl>
+      <div class="actions">
+        <button type="button" class="btn" data-scroll="wall">Open activity wall</button>
+        <a class="btn ghost" href="#/achievements">Service archive</a>
+        <a class="btn ghost" href="#/history">Historical records</a>
+      </div>
     </div>
-  </article>
-
-  <nav class="jump" aria-label="Profile sections">
-    <button type="button" data-go="statsS">Statistics</button>
-    <button type="button" data-go="achS">Achievements</button>
-    <button type="button" data-go="actS">Activity</button>
-    <button type="button" data-go="wallS">Post wall</button>
-  </nav>
-
-  <section id="statsS" class="sec"><h2>Profile statistics</h2><div class="stats" id="stats"></div></section>
-
-  <section id="achS" class="sec">
-    <h2>Achievements and historical records</h2>
-    <p class="note">Entries marked <b class="chip canon">Canon</b> follow established Warhammer 40,000 lore. Entries marked <b class="chip custom">Archive</b> are custom records of this website.</p>
-    <div class="ach" id="achList"></div>
-  </section>
-
-  <section id="actS" class="sec">
-    <h2>Activity</h2>
-    <div class="panel pad"><dl class="facts" id="activity"></dl></div>
-    <h3>Links</h3>
-    <div class="links" id="social"></div>
-  </section>
-
-  <section id="wallS" class="sec">
-    <div class="wallhead">
-      <h2>Post wall</h2>
-      <div class="wstat"><span id="wErr" class="err" hidden title="">Sync problem</span><span id="wStatus">Loading records…</span><button type="button" id="wRefresh" class="btn small">Refresh</button></div>
-    </div>
-    <div id="wall" class="wall"></div>
-    <div id="wallMore" aria-hidden="true"></div>
-  </section>
-</section>
-
-<!-- INFINITE PROFILES -->
-<section id="vInf" class="view" hidden>
-  <div class="infbar">
-    <a class="btn" href="#/">Return to main profile</a>
-    <h2>Infinite Profiles</h2>
-    <form id="sf" role="search" autocomplete="off">
-      <input id="q" type="search" inputmode="search" maxlength="1000" placeholder="Search ID, name, rank, Shield Host" aria-label="Search the archive">
-      <button type="button" id="qc" aria-label="Clear search" hidden>×</button>
-    </form>
   </div>
-  <div id="res" class="res" hidden></div>
-  <div id="feed"><div id="topSp"></div><div id="flist" class="flist"></div><div id="botS" aria-hidden="true"></div></div>
+
+  <h2 class="rule">Archive statistics</h2>
+  <div class="stats" id="stats"></div>
+
+  <h2 class="rule">Links and channels</h2>
+  <div class="links" id="social"></div>
+
+  <div id="wall">
+    <h2 class="rule">Activity wall</h2>
+    <div class="feedbar panel">
+      <p id="postStatus" role="status">Retrieving Post.txt…</p>
+      <button type="button" class="btn small" id="refresh">Refresh records</button>
+      <button type="button" class="btn small ghost" id="order">Order: file order</button>
+    </div>
+    <div id="posts" class="posts"></div>
+    <div id="postsEnd" class="sentinel"></div>
+  </div>
 </section>
 
-<!-- PROFILE DETAIL -->
-<section id="vProf" class="view" hidden></section>
+<section id="v-archive" class="view" hidden>
+  <div class="viewhead"><a class="btn ghost small" href="#/" data-return>← Return to main profile</a><h1>Infinite Profiles</h1><p>A sequential register of fan-made Custodians. Every record is generated from its number and never changes.</p></div>
+  <form id="search" class="terminal" role="search" autocomplete="off">
+    <span aria-hidden="true" class="mag"></span>
+    <input id="q" type="search" enterkeyhint="search" aria-label="Search the archive" placeholder="ID, name, rank, Shield Host, keyword">
+    <button class="btn small">Search</button>
+  </form>
+  <div id="results" hidden>
+    <div class="reshead"><p id="resStatus" role="status"></p><button type="button" class="btn small ghost" id="deeper" hidden>Search further</button><button type="button" class="btn small ghost" id="clear">Close results</button></div>
+    <div id="resList" class="reslist"></div>
+  </div>
+  <div class="feedtools"><p id="range"></p><button type="button" class="btn small ghost" id="fromOne" hidden>Restart at ID 1</button></div>
+  <div id="vgrid"></div>
+</section>
+
+<section id="v-profile" class="view" hidden></section>
+
+<section id="v-achievements" class="view" hidden>
+  <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Service Archive</h1><p>Published Warhammer 40,000 lore and this site's invented honours are kept in separate ledgers.</p></div>
+  <h2 class="rule">Established lore <span class="tag lore">Summarised canon</span></h2><div id="achLore" class="cards"></div>
+  <h2 class="rule">Archive honours <span class="tag fan">Fan fiction — not canon</span></h2><div id="achFan" class="cards"></div>
+</section>
+
+<section id="v-history" class="view" hidden>
+  <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Historical Records</h1><p>A short timeline of established setting lore. <span class="tag lore">Summarised canon</span></p></div>
+  <ol id="timeline" class="timeline"></ol>
+</section>
+
+<section id="v-media" class="view" hidden>
+  <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Media Wall</h1><p>Photographs, video, audio and links found in Post.txt.</p></div>
+  <div class="filters" id="filters"></div>
+  <div id="mediaGrid" class="mediagrid"></div>
+  <div id="mediaEnd" class="sentinel"></div>
+</section>
+
+<section id="v-hosts" class="view" hidden>
+  <div class="viewhead"><a class="btn ghost small" href="#/">← Return to main profile</a><h1>Shield Hosts</h1><p>The formations of the Adeptus Custodes. Insignia shown here are original archive designs, and listed personnel are fan-made.</p></div>
+  <div id="hostGrid" class="cards hosts"></div>
+</section>
 </main>
 
+<footer>
+  <p class="motto">THE EMPEROR PROTECTS.<br>THE GOLDEN LEGION ENDURES.<br>NO SHADOW SHALL PASS.</p>
+  <p>Unofficial fan project. Warhammer 40,000 and Adeptus Custodes belong to Games Workshop, which does not endorse this site.</p>
+</footer>
+<noscript><p class="noscript">This archive needs JavaScript to open its records.</p></noscript>
 <script src="script.js"></script>
 </body>
 </html>
