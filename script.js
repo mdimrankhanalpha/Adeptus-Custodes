@@ -1,88 +1,126 @@
-(() => {
-"use strict";
-const $ = (s,root=document)=>root.querySelector(s);
-const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
-const HOSTS = [
- ["Dread Host","An uncompromising force of annihilation, deployed where overwhelming violence is required."],
- ["Shadowkeepers","Wardens of the Dark Cells, charged with containing the Imperium's most terrible secrets."],
- ["Solar Watch","Vigilant guardians who range far from Terra to defend the Emperor's wider domains."],
- ["Aquilan Shield","Protectors assigned to individuals whose survival may shape the Imperium's future."],
- ["Emissaries Imperatus","Bearers of the Emperor's will, carrying His authority across the stars."],
- ["Emperor's Chosen","An elite designation associated with the most exceptional of the Ten Thousand."]
-];
-const RANKS=["Custodian Guard","Sentinel Guard","Allarus Custodian","Vexilus Praetor","Custodian Warder","Aquilon Terminator","Shield-Captain"];
-const FIRST=["Acastian","Valerian","Achallor","Trajann","Amon","Constantin","Magnar","Aurellian","Caecaltus","Hectoran","Mithridan","Ra Endymion","Tiberian","Narathec","Gathalamor","Thaleus","Orpheon","Decian","Solomon","Aquila","Castor","Mordian","Luceran","Asterion"];
-const LAST=["Kastor","Vardian","Thrice-Bound","Aurum","Helios","Drakon","Vigilant","Mordane","Valdor","Castrum","Pyraeus","Throneward","Aurelian","Dominatus","Imperius","Caldoran","Ferrum","Invictus","Sable","Tarragon","Vindex","Cineris","Praetor"];
-const TITLES=["The Unyielding","Throne's Vigil","Oathkeeper","The Gilded Spear","Last Sentinel","Bearer of Dawn","The Redoubt","Palace-Bound","The Silent Verdict","Shield of Terra"];
-const BIOS=["Sworn to the innermost defense of the Imperial Palace, this warrior has devoted every waking moment to the unbroken vigilance demanded by the Throne.","A master of measured aggression and exacting discipline, this Custodian carries the weight of ten thousand years of duty without faltering.","Forged for the defense of mankind's immortal sovereign, this guardian serves with absolute precision and unshakable resolve.","A veteran of distant campaigns, this warrior has returned to the Sol System bearing an oath renewed in fire and blood."];
-const $raw="https://raw.githubusercontent.com/mdimrankhanalpha/Adeptus-Custodes/main/";
-const state={view:"home",next:1,loaded:0,batch:24,loading:false,posts:[],lastScroll:0,scrolls:{},searchTimer:null};
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function pick(a,n,offset=0){return a[(n+offset)%a.length]}
-function profile(id){
- const h=hash(id),n=Number(BigInt(id)%BigInt(2147483647));
- const host=pick(HOSTS,n,Math.floor(h%6));
- const rank=pick(RANKS,n,Math.floor(h/7%7));
- const name=pick(FIRST,n,Math.floor(h/11%FIRST.length))+" "+pick(LAST,n,Math.floor(h/13%LAST.length));
- return {id,name,rank,host:host[0],designation:pick(TITLES,n,Math.floor(h/17%TITLES.length)),bio:pick(BIOS,n,Math.floor(h/19%BIOS.length)),h};
-}
-function svgPortrait(p){
- const h=p.h, gold=["#e6b84e","#d39a31","#f1cc72","#a87528"][h%4],red=["#7b0d19","#b51d29","#4c0710","#9e2630"][h%4];
- const plume=h%3===0,wing=h%2===0,axe=h%4===0,crest=h%5===0;
- const id="g"+p.id.replace(/\D/g,"").slice(-8);
- return `<svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Procedural Custodian portrait">
- <defs><linearGradient id="${id}g" x2="1" y2="1"><stop stop-color="#fff0b4"/><stop offset=".25" stop-color="${gold}"/><stop offset=".62" stop-color="#573711"/><stop offset="1" stop-color="#170e0b"/></linearGradient>
- <linearGradient id="${id}r" x2="0" y2="1"><stop stop-color="#ef4b4d"/><stop offset="1" stop-color="${red}"/></linearGradient>
- <radialGradient id="${id}bg"><stop stop-color="#5a1716"/><stop offset=".65" stop-color="#21090d"/><stop offset="1" stop-color="#080708"/></radialGradient>
- <filter id="${id}gl"><feGaussianBlur stdDeviation="5"/></filter></defs>
- <rect width="240" height="300" fill="url(#${id}bg)"/><circle cx="120" cy="100" r="88" fill="none" stroke="#b77c2c" opacity=".3" stroke-width="2"/><circle cx="120" cy="100" r="72" fill="none" stroke="#e4b755" opacity=".15" stroke-dasharray="3 7"/>
- <path d="M0 245L45 150 65 300H0M240 245L195 150 175 300H240" fill="#120b0a" stroke="#8d6227" opacity=".8"/>
- ${wing?`<path d="M110 140Q45 60 15 125Q65 112 90 168M130 140Q195 60 225 125Q175 112 150 168" fill="url(#${id}g)" stroke="#f1ca70" stroke-width="2"/>`:""}
- ${plume?`<path d="M119 63Q64 15 90 0Q106 25 119 43Q130 4 153 7Q148 36 132 66" fill="url(#${id}r)" stroke="#ef9b53" stroke-width="2"/>`:crest?`<path d="M120 64L93 13 112 25 123 0 137 29 158 12 138 69" fill="url(#${id}g)"/>`:""}
- <path d="M44 300Q43 218 73 178L97 160H143L167 178Q197 218 196 300Z" fill="url(#${id}g)" stroke="#f1cb78" stroke-width="3"/>
- <path d="M69 205L120 177 171 205 159 280H81Z" fill="#4a2c12" stroke="#f1cb78" stroke-width="3"/>
- <path d="M91 202L120 190 149 202 140 252 120 264 100 252Z" fill="url(#${id}g)" stroke="#f8d88c" stroke-width="2"/>
- <path d="M120 196L132 215 120 234 108 215Z" fill="#7c0c18" stroke="#ffd477" stroke-width="2"/>
- <path d="M55 185L25 207 41 268 81 245 90 205ZM185 185L215 207 199 268 159 245 150 205Z" fill="url(#${id}g)" stroke="#e7b957" stroke-width="4"/>
- <path d="M80 106Q80 64 120 61Q160 64 160 106L151 160 120 180 89 160Z" fill="url(#${id}g)" stroke="#ffe19a" stroke-width="3"/>
- <path d="M85 113L120 96 155 113 150 154 120 169 90 154Z" fill="#26170f" stroke="#9a6929" stroke-width="3"/>
- <path d="M91 120L115 116 112 128 91 132ZM149 120L125 116 128 128 149 132Z" fill="#e21c2d" filter="url(#${id}gl)" opacity=".7"/>
- <path d="M91 120L115 116 112 128 91 132ZM149 120L125 116 128 128 149 132Z" fill="#ff554b"/>
- <path d="M120 128L109 149 120 154 131 149Z" fill="#100b0a" stroke="#e6b84e" stroke-width="2"/>
- <path d="M100 91L120 76 140 91" fill="none" stroke="#fff0b8" stroke-width="3"/>
- ${axe?`<path d="M207 75L218 70 225 228 214 233Z" fill="#b6a078" stroke="#f3d28b" stroke-width="2"/><path d="M206 76Q165 57 177 30Q215 28 224 71Z" fill="url(#${id}g)" stroke="#ffd477" stroke-width="3"/>`:`<path d="M205 95L214 88 220 285 211 292Z" fill="url(#${id}g)" stroke="#ffd477" stroke-width="2"/>`}
- <path d="M74 225L120 238 166 225M83 263L120 276 157 263" stroke="#f8d98d" stroke-width="2" fill="none"/>
- <circle cx="120" cy="216" r="9" fill="#8f0d19" stroke="#f2c76a" stroke-width="3"/>
- <path d="M20 290H220" stroke="#d5a13b" opacity=".5"/><text x="120" y="292" text-anchor="middle" fill="#f1cb78" font-size="7" letter-spacing="2">CUSTODES // ${p.id.slice(-6)}</text>
- </svg>`;
-}
-function card(p){const el=document.createElement("article");el.className="profile-card";el.dataset.id=p.id;el.innerHTML=`<div class="profile-art">${svgPortrait(p)}</div><div class="profile-info"><span class="profile-id">PERSONNEL ID // ${p.id}</span><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.rank)} · ${escapeHtml(p.designation)}</p><p class="profile-host">${escapeHtml(p.host)}</p><span class="profile-open">OPEN DOSSIER ↗</span></div>`;el.addEventListener("click",()=>openDetail(p.id));return el}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function initBatch(count=24){const feed=$("#profileFeed"),frag=document.createDocumentFragment();for(let i=0;i<count;i++){const id=String(state.next++);frag.append(card(profile(id)));state.loaded++}feed.append(frag);$("#generatedCount").textContent=state.loaded.toLocaleString();state.loading=false}
-function addBatch(){if(state.loading||state.view!=="infinite")return;state.loading=true;requestAnimationFrame(()=>initBatch(state.batch))}
-function switchView(name,updateHistory=true){if(updateHistory)state.scrolls[state.view]=window.scrollY;state.view=name;$$(".view").forEach(v=>v.classList.remove("active"));$("#"+({home:"homeView",infinite:"infiniteView",detail:"detailView"}[name])).classList.add("active");if(updateHistory)history.pushState({view:name}, "",name==="home"?"#home":name==="infinite"?"#infinite":"#profile");window.scrollTo({top:0,behavior:"instant"});if(name==="infinite"&&!state.loaded)initBatch(300)}
-function openDetail(id){const p=profile(id);$("#detailContent").innerHTML=`<div class="detail-hero"><div class="detail-art">${svgPortrait(p)}</div><div class="detail-content"><div class="eyebrow">IMPERIAL PERSONNEL RECORD // VERIFIED ID ${p.id}</div><h1>${escapeHtml(p.name)}</h1><div class="hero-sub">${escapeHtml(p.designation)}</div><p>${escapeHtml(p.bio)}</p><div class="detail-facts"><div><small>PROFILE ID</small><b>${p.id}</b></div><div><small>RANK</small><b>${escapeHtml(p.rank)}</b></div><div><small>SHIELD HOST</small><b>${escapeHtml(p.host)}</b></div><div><small>ALLEGIANCE</small><b>The Emperor</b></div><div><small>STATUS</small><b>Active · Terra</b></div><div><small>CLASSIFICATION</small><b>Custodian Guard</b></div></div></div></div><div class="detail-section"><h2>Service Biography</h2><p>${escapeHtml(p.bio)} ${escapeHtml(p.name)} has been entrusted with a duty that admits no compromise. This generated archive entry is a fictional personnel record, not an official canon character.</p></div><div class="detail-section"><h2>Service Distinctions</h2><p>• Vigil of the Inner Sanctum<br>• Oath of the Golden Throne<br>• Shield Host deployment commendation</p><span class="record-tag">CUSTOM GENERATED PROFILE — NON-CANON</span></div><div class="detail-section"><h2>Activity Records</h2><p>Archive entry established. No independently sourced activity records are attached to this generated identity.</p></div>`;
- switchView("detail");
-}
-function searchProfiles(q){const box=$("#searchResults");box.innerHTML="";if(!q.trim()){box.classList.remove("visible");return}const s=q.trim();let found=[];
- if(/^\d+$/.test(s)){const id=s.replace(/^0+(?=\d)/,"");if(id!=="0")found=[profile(id)]}
- else{const low=s.toLowerCase();for(let i=1;i<=state.loaded&&found.length<18;i++){const p=profile(String(i));if([p.name,p.rank,p.host,p.designation,p.bio].some(x=>x.toLowerCase().includes(low)))found.push(p)}}
- box.classList.add("visible");const h=document.createElement("h3");h.textContent=found.length?`ARCHIVE MATCHES // ${found.length}`:"NO MATCHES IN CURRENT INDEX";box.append(h);if(found.length){const list=document.createElement("div");list.className="search-result-list";found.forEach(p=>list.append(card(p)));box.append(list)}else{const p=document.createElement("p");p.textContent="Try an exact positive numerical ID, Custodian name, rank or Shield Host.";p.style.color="#b6a58a";p.style.fontSize="11px";box.append(p)}}
-function renderHosts(){const el=$("#shieldHosts");HOSTS.forEach((h,i)=>{const d=document.createElement("article");d.className="host-card";d.innerHTML=`<span class="host-mark">${["✦","◈","☼","⬡","✧","⚔"][i]}</span><b>${h[0]}</b><p>${h[1]}</p>`;el.append(d)})}
-function parsePosts(raw){const text=raw.replace(/\r\n/g,"\n");const pieces=text.split(/^\s*\$\s*$/m);return pieces.map(x=>x.trim()).filter(Boolean)}
-function safeUrl(u){try{const x=new URL(u);return ["http:","https:"].includes(x.protocol)?x:null}catch{return null}}
-function renderPost(text,index){const el=document.createElement("article");el.className="post-card";const meta=document.createElement("div");meta.className="post-meta";meta.textContent=`IMPERIAL TRANSMISSION // ${String(index+1).padStart(3,"0")}`;el.append(meta);const body=document.createElement("p");body.textContent=text;el.append(body);
- const urls=[...text.matchAll(/https?:\/\/[^\s<>"']+/g)].map(m=>m[0].replace(/[),.;!?]+$/,""));const links=document.createElement("div");links.className="post-links";
- urls.forEach(u=>{const parsed=safeUrl(u);if(!parsed)return;let target=u;if(parsed.hostname==="github.com"){const m=parsed.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/);if(m)target=`https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}/${m[4]}`}
- const a=document.createElement("a");a.href=target;a.target="_blank";a.rel="noopener noreferrer";a.textContent=parsed.hostname+(target!==u?" · RAW FILE":" ↗");links.append(a);
- if(/\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(u)){const img=document.createElement("img");img.loading="lazy";img.src=u;img.alt="Attached media";img.className="post-media";img.onerror=()=>img.remove();el.append(img)}
- else if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(u)){const v=document.createElement("video");v.controls=true;v.preload="none";v.src=u;v.className="post-media";el.append(v)}
- else if(/\.(mp3|wav|m4a|ogg)(\?.*)?$/i.test(u)){const a2=document.createElement("audio");a2.controls=true;a2.preload="none";a2.src=u;a2.className="post-media";el.append(a2)}
- });if(links.childNodes.length)el.append(links);return el}
-async function loadPosts(){const status=$("#postStatus"),feed=$("#postFeed");status.textContent="SYNCING POST.TXT…";try{const res=await fetch($raw+"Post.txt?"+Date.now(),{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);const txt=await res.text();const posts=parsePosts(txt);if(!posts.length)throw Error("No delimited posts found");state.posts=posts;feed.replaceChildren(...posts.map(renderPost));status.textContent=`ARCHIVE ONLINE · ${posts.length} TRANSMISSIONS`;$("#lastUpdated").textContent="UPDATED "+new Date().toLocaleString()}catch(e){if(!state.posts.length){const fallback=["The Emperor protects. The Golden Legion endures. No shadow shall pass.","This is the local archive fallback. Add transmissions to Post.txt using $ delimiters to publish them here."];feed.replaceChildren(...fallback.map(renderPost))}status.textContent="REMOTE ARCHIVE UNAVAILABLE · SHOWING PRESERVED RECORDS";$("#lastUpdated").textContent="CHECK REPOSITORY Post.txt"}}
-function setup(){renderHosts();loadPosts();setInterval(loadPosts,60000);$("#refreshPosts").addEventListener("click",loadPosts);$("#infiniteBtn").addEventListener("click",()=>switchView("infinite"));$("#backHome").addEventListener("click",()=>switchView("home"));$("#detailBack").addEventListener("click",()=>history.back());$("#scrollPosts").addEventListener("click",()=>$("#activity").scrollIntoView({behavior:"smooth"}));$("#searchForm").addEventListener("submit",e=>{e.preventDefault();searchProfiles($("#profileSearch").value)});$("#profileSearch").addEventListener("input",()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>searchProfiles($("#profileSearch").value),220)});
- const sentinel=$("#sentinel");if("IntersectionObserver"in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))addBatch()},{rootMargin:"900px"});io.observe(sentinel)}else{window.addEventListener("scroll",()=>{if(state.view==="infinite"&&window.innerHeight+window.scrollY>document.body.offsetHeight-1000)addBatch()},{passive:true})}
- window.addEventListener("popstate",e=>{const v=e.state?.view||"home";switchView(v,false);requestAnimationFrame(()=>window.scrollTo({top:state.scrolls[v]||0,behavior:"instant"}))});$("#intro").classList.add("done");setTimeout(()=>$("#intro").remove(),500);
-}
-setup();
-})();
+'use strict';
+const RAW='https://raw.githubusercontent.com/mdimrankhanalpha/Adeptus-Custodes/main/';
+const IMG=RAW+'file_00000000813c821196916ea95925187e.png',PURL=RAW+'Post.txt';
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='class'?e.className=a[x]:x==='text'?e.textContent=a[x]:e.setAttribute(x,a[x]);k.flat().forEach(c=>c!=null&&e.append(c));return e};
+/* ---------- deterministic generation (string/BigInt safe) ---------- */
+const norm=s=>BigInt(s).toString();
+const rng=id=>{let x=2166136261;for(const c of id){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}let s=x>>>0;const f=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};f();f();return f};
+const A='Valdric Auriel Theron Caelus Marek Ixion Septimus Orsius Lucan Varro Tiberion Aquillus Dorian Hadrian Cassian Magnus Octavian Severin Kaeso Corvin Lysander Maximar Valerian Decimus Aurelian Praxus Soren Justinian Ravik Evander Castor'.split(' ');
+const B='Aurelius Valen Thracius Dravon Ostrava Karthos Solarion Maldrake Iovan Castellan Brazen Ulthar Veyra Kassandros Hollis Ferrox Anhelm Vorthane'.split(' ');
+const E='Unbroken|Ever-Watchful|Gilded|Oathbound|Sunward|Unyielding|Silent|Vigilant|Last-Gate|Thrice-Sworn'.split('|');
+const RK=['Custodian Guard','Vexilarius','Vertus Praetor','Allarus Terminator','Venatari Hunter','Shield-Captain','Warden of the Gate','Tribune of the Throne'];
+const HOSTS=['Dread Host','Shadowkeepers','Solar Watch','Aquilan Shield','Emissaries Imperatus',"Emperor's Chosen"];
+const DU=['guards the sealed vaults beneath','patrols the Eternity Gate of','stands vigil over the Throne Room of','hunts hidden heresy within','escorts Imperial envoys through','watches the Sanctum of'];
+const PL=['the Inner Palace','the Lion\'s Gate','the Golden Throne','the Hegemony Corridors','the Anathemata','the Dungeons of Terra'];
+const OA=['His oath has not been broken in ten thousand years.','He speaks only when the Emperor commands it.','His spear has never left his hand.','He has never been seen to sleep.','Heretics fall silent at his name.'];
+function gen(id){const r=rng(id),P=a=>a[r()*a.length|0],hi=r()*6|0,rk=P(RK),nm=P(A)+' '+P(B)+(r()<.35?' the '+P(E):'');
+ const host=HOSTS[hi],bio=`${nm}, ${rk} of the ${host}, ${P(DU)} ${P(PL)}. ${P(OA)}`;
+ const des='AC-'+BigInt(id).toString(36).toUpperCase().padStart(4,'0')+'-'+host.split(/\W+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ const T=['Standing vigil at','Completed a patrol of','Sworn again before','Reported silence from','Inspected the wards of'];
+ const posts=[0,1,2].map(()=>`${P(T)} ${P(PL)}. No shadow has passed.`);
+ return{id,nm,rk,host,bio,des,posts}}
+/* ---------- procedural SVG portrait ---------- */
+let U=0;
+function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hue=P([36,38,40,42,44]),L=P([50,55,60]);
+ const g1=`hsl(${hue} 70% ${L+12}%)`,g2=`hsl(${hue} 65% ${L-16}%)`,pl=P(['#9D1020','#c0182b','#7a0c18','#b5121f']);
+ const bgc=P([['#5a3a12','#120a05'],['#1b1214','#050405'],['#8a0f1c','#1a0306'],['#0b0a0c','#2a0910'],['#a9782a','#2a1a08'],['#17090c','#050304']]),bg=bgc.i=r()*6|0;
+ const bgS=[`<rect x="8" y="40" width="14" height="200" fill="${g2}" opacity=".4"/><rect x="178" y="40" width="14" height="200" fill="${g2}" opacity=".4"/><path d="M20 90q80-90 160 0" fill="none" stroke="${g1}" opacity=".4" stroke-width="3"/>`,
+ `<path d="M30 240V80l20-40 20 40v160M130 240V80l20-40 20 40v160" fill="#000" opacity=".5"/>`,`<circle cx="60" cy="60" r="40" fill="#c0182b" opacity=".25"/><path d="M0 200q50-30 100-5t100-10v55H0z" fill="#000" opacity=".5"/>`,
+ `<circle cx="100" cy="90" r="70" fill="none" stroke="${g1}" opacity=".35" stroke-width="2"/><circle cx="100" cy="90" r="58" fill="none" stroke="${g2}" opacity=".4" stroke-dasharray="4 5"/>`,`<path d="M0 0h200v30H0zM20 30v210M60 30v210M140 30v210M180 30v210" stroke="${g1}" opacity=".3" stroke-width="5"/>`,`<path d="M0 240L120 0M60 240L180 0M-40 240L80 0" stroke="${g2}" opacity=".25" stroke-width="8"/>`][bg];
+ const sw=28+(r()*14|0),hs=r()*4|0,sh=r()*4|0,wp=r()*4|0,rx=sw+14;
+ const shp=[`<ellipse cx="${100-rx}" cy="134" rx="22" ry="17"/><ellipse cx="${100+rx}" cy="134" rx="22" ry="17"/>`,`<path d="M${100-rx-20} 150l6-34h32l4 34z"/><path d="M${100+rx+20} 150l-6-34h-32l-4 34z"/>`,`<ellipse cx="${100-rx}" cy="134" rx="20" ry="15"/><ellipse cx="${100+rx}" cy="134" rx="20" ry="15"/><path d="M${100-rx-18} 140l-8 22M${100-rx-8} 146l-4 24M${100+rx+18} 140l8 22M${100+rx+8} 146l4 24" stroke="${g1}" stroke-width="3"/>`,`<rect x="${100-rx-18}" y="116" width="36" height="38" rx="12"/><rect x="${100+rx-18}" y="116" width="36" height="38" rx="12"/>`][sh];
+ const hm=['M76 100Q76 52 100 50Q124 52 124 100V108H76Z','M78 104L80 62 100 48 120 62 122 104V110H78Z','M74 106Q72 56 100 52Q128 56 126 106V112H74Z','M80 108L76 70Q100 40 124 70L120 108Z'][hs];
+ const slits=[0,1,2,3,4].map(i=>`<path d="M${91+i*4.5} 90v11" stroke="#080708" stroke-width="1.6"/>`).join('');
+ const plume=`<path d="M100 40C${70+r()*20|0} ${r()*14|0} ${30+r()*20|0} ${30+r()*30|0} ${34+r()*20|0} ${90+r()*30|0}C${60+r()*10|0} ${70} ${80} ${60} 100 56z" fill="${pl}"/><path d="M100 42C85 30 60 40 52 70" stroke="#e03040" stroke-width="2" fill="none" opacity=".6"/>`;
+ const W=[`<path d="M34 238V30" stroke="#222" stroke-width="5"/><path d="M34 6l9 28H25z" fill="${g1}" stroke="${g2}"/>`,`<path d="M26 20h16l-2 96H28z" fill="#b9b3a6" stroke="${g2}"/><rect x="22" y="116" width="24" height="6" fill="${g1}"/><path d="M34 122v116" stroke="#222" stroke-width="5"/>`,`<path d="M34 238V40" stroke="#222" stroke-width="5"/><path d="M34 34q-34-8-28 26q16-8 28-4zM34 34q18 4 20 22q-10-6-20-6z" fill="${g1}" stroke="${g2}"/>`,`<path d="M34 238V50" stroke="#222" stroke-width="5"/><path d="M26 50h16l-3-34h-10z" fill="#e03040"/><rect x="22" y="48" width="24" height="8" fill="${g1}"/>`][wp];
+ return`<svg viewBox="0 0 200 240" ${sz?`width="${sz}" `:''}role="img" aria-label="Custodian portrait ${id}"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bgc[0]}"/><stop offset="1" stop-color="${bgc[1]}"/></linearGradient><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset=".5" stop-color="${g2}"/><stop offset="1" stop-color="${g1}"/></linearGradient><radialGradient id="${u}v"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>
+<rect width="200" height="240" fill="url(#${u}b)"/>${bgS}${plume}
+<path d="M${100-sw-22} 240L${100-sw} 120Q100 100 ${100+sw} 120L${100+sw+22} 240Z" fill="#43070E"/>
+<path d="M${100-sw} 130Q100 112 ${100+sw} 130L${100+sw-8} 240H${108-sw}Z" fill="url(#${u}g)" stroke="${g2}"/>
+<g fill="url(#${u}g)" stroke="#2a1a08" stroke-width="1.5">${shp}</g>
+<path d="M100 150l-26-8 8 14-12 6 22 4 8 16 8-16 22-4-12-6 8-14z" fill="${g2}" stroke="${g1}"/><circle cx="100" cy="160" r="4" fill="${pl}"/>
+<rect x="88" y="106" width="24" height="16" fill="${g2}"/><path d="${hm}" fill="url(#${u}g)" stroke="#2a1a08" stroke-width="1.5"/>
+${hs<2?`<rect x="96" y="34" width="8" height="20" fill="${g1}" stroke="${g2}"/>`:`<path d="M100 34l5 20h-10z" fill="${g1}"/>`}
+<rect x="83" y="72" width="34" height="9" fill="#080708"/><circle cx="91" cy="76.5" r="3" fill="#ff2a2a"/><circle cx="109" cy="76.5" r="3" fill="#ff2a2a"/>
+<rect x="85" y="84" width="30" height="20" fill="${g2}" opacity=".85"/>${slits}
+${W}<circle cx="34" cy="172" r="9" fill="${g1}" stroke="${g2}"/><rect width="200" height="240" fill="url(#${u}v)"/></svg>`}
+/* ---------- posts (Post.txt) ---------- */
+const parse=t=>[...t.replace(/\r/g,'').matchAll(/^[ \t]*\$([\s\S]*?)\$[ \t]*$/gm)].map(m=>m[1].trim()).filter(Boolean);
+const URLRE=/https?:\/\/[^\s<>"']+/g,IMGX=/\.(png|jpe?g|gif|webp|avif|svg)$/i,VIDX=/\.(mp4|webm|ogv|mov)$/i,AUDX=/\.(mp3|wav|ogg|m4a|flac|aac)$/i;
+function classify(raw){raw=raw.replace(/[.,;:!?)]+$/,'');let u;try{u=new URL(raw)}catch{return null}if(!/^https?:$/.test(u.protocol))return null;
+ let href=u.href,orig=null,host=u.hostname.replace(/^www\./,'');
+ if(host==='github.com'&&/^\/[^/]+\/[^/]+\/blob\//.test(u.pathname)){orig=href;href='https://raw.githubusercontent.com'+u.pathname.replace('/blob/','/');host='raw.githubusercontent.com'}
+ const p=new URL(href).pathname;
+ if(IMGX.test(p))return{k:'img',href,orig};if(VIDX.test(p))return{k:'vid',href,orig};if(AUDX.test(p))return{k:'aud',href,orig};
+ if(/(^|\.)youtube\.com$|^youtu\.be$/.test(host)){let id=u.searchParams.get('v')||(host==='youtu.be'?u.pathname.slice(1):(u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)||[])[1]);
+  if(u.pathname==='/playlist'&&u.searchParams.get('list'))return{k:'yt',href,src:'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(u.searchParams.get('list'))};
+  if(id&&/^[\w-]{6,20}$/.test(id))return{k:'yt',href,src:'https://www.youtube-nocookie.com/embed/'+id};return{k:'link',href,label:'YouTube channel/page'}}
+ const N={'facebook.com':'Facebook','fb.watch':'Facebook','instagram.com':'Instagram','tiktok.com':'TikTok','x.com':'X','twitter.com':'X','reddit.com':'Reddit','discord.gg':'Discord','discord.com':'Discord','github.com':'GitHub','raw.githubusercontent.com':'GitHub'};
+ const n=Object.keys(N).find(d=>host===d||host.endsWith('.'+d));return{k:'link',href,orig,label:(n?N[n]+' · ':'')+host}}
+const lnk=(href,text)=>h('a',{href,target:'_blank',rel:'noopener noreferrer nofollow',text});
+function post(text,when){const body=h('p'),media=h('div',{class:'media'});let last=0;
+ for(const m of text.matchAll(URLRE)){body.append(text.slice(last,m.index));const c=classify(m[0]);const clean=m[0].replace(/[.,;:!?)]+$/,'');
+  if(c){body.append(lnk(c.href,clean));last=m.index+clean.length;
+   if(c.k==='img')media.append(h('img',{src:c.href,loading:'lazy',decoding:'async',alt:'Archive photograph',onerror:"this.replaceWith(Object.assign(document.createElement('span'),{className:'chip',textContent:'Image unavailable'}))"}));
+   else if(c.k==='vid')media.append(h('video',{src:c.href,controls:'',preload:'none',playsinline:''}));
+   else if(c.k==='aud')media.append(h('audio',{src:c.href,controls:'',preload:'none'}));
+   else if(c.k==='yt')media.append(h('div',{class:'yt'},h('iframe',{src:c.src,loading:'lazy',title:'YouTube',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'})));
+   else media.append(h('div',{class:'chip'},lnk(c.href,'◆ '+c.label)));
+   if(c.orig)media.append(h('div',{class:'chip'},lnk(c.orig,'◆ Original GitHub page')))}
+  else{body.append(clean);last=m.index+clean.length}}
+ body.append(text.slice(last));return h('article',{class:'post frame'},when?h('time',{text:when}):null,body,media.children.length?media:null)}
+/* ---------- main profile ---------- */
+let posts=[],stamp=null,fail=false,lastText=null;
+try{const c=localStorage.getItem('ac_posts');if(c){posts=parse(c);lastText=c}}catch{}
+const cnt=k=>posts.reduce((n,t)=>n+[...t.matchAll(URLRE)].filter(m=>{const c=classify(m[0]);return c&&c.k===k}).length,0);
+const stat=(v,l)=>h('div',{class:'stat'},h('b',{text:String(v)}),h('small',{text:l}));
+function buildMain(){const v=$('#v-main');v.replaceChildren(
+ h('div',{class:'hero frame'},h('figure',{},h('img',{src:IMG,alt:'Adeptus Custodes in golden auramite armor with a crimson plume',width:1254,height:1254,onerror:"this.alt='Primary portrait could not be loaded'"})),
+ h('div',{},h('h1',{text:'ADEPTUS CUSTODES'}),h('p',{class:'tag',text:'THE EMPEROR\'S PERSONAL GUARDIANS'}),
+  h('dl',{},...[['Organization','Adeptus Custodes'],['Faction','Imperium of Man'],['Allegiance','The Emperor of Mankind'],['Classification',"The Emperor's Personal Guardians"],['Homeworld','Terra'],['Primary Duty','Protection of the Emperor.']].flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})])),
+  h('p',{text:'Golden-armoured sentinels of the Throne, sworn to a single duty. Below, an unending host of Custodians awaits.'}),h('div',{class:'stats',id:'ms'}),h('a',{class:'btn',href:'#/infinite',text:'∞ Enter Infinite Profiles'}))),
+ h('h2',{text:'ACTIVITY WALL'}),h('div',{class:'tool',id:'pt'}),h('div',{id:'wall'}))}
+function renderWall(){const ms=$('#ms'),pt=$('#pt'),w=$('#wall');if(!ms)return;
+ ms.replaceChildren(stat(posts.length,'POSTS'),stat(cnt('img'),'PHOTOS'),stat(cnt('vid')+cnt('yt'),'VIDEOS'),stat(cnt('aud'),'AUDIO'),stat('∞','PROFILES'));
+ pt.replaceChildren(h('button',{type:'button',text:'⟳ Refresh posts',onclick:()=>load()}),h('span',{text:stamp?'Updated '+stamp.toLocaleTimeString():'Not yet updated'}),fail?h('span',{class:'warn',text:'Archive unreachable — showing last loaded posts.'}):null);
+ pt.firstChild.onclick=()=>load();
+ w.replaceChildren(...(posts.length?posts.map((t,i)=>post(t,'ARCHIVE ENTRY '+(posts.length-i))):[h('p',{class:'warn',text:'No posts yet. Add posts to Post.txt as $ text $ blocks.'})]))}
+async function load(){try{const r=await fetch(PURL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();fail=false;stamp=new Date();
+  if(t!==lastText){lastText=t;posts=parse(t);try{localStorage.setItem('ac_posts',t)}catch{}renderWall()}else renderWall()}catch{fail=true;renderWall()}}
+/* ---------- feed ---------- */
+let nextId=1n,spacer,feed,sent,io;const BATCH=10,MAXC=60;
+const mk=(id,big)=>{const g=gen(id);return h('article',{class:'card frame','data-id':id},h('div',{class:'pt',html:''}),h('div',{class:'ci'},h('span',{class:'id',text:'PROFILE ID '+id}),h('h3',{text:g.nm}),h('span',{class:'tag',text:g.rk+' · '+g.des+' · '+g.host}),h('p',{text:g.bio}),h('p',{class:'act',text:g.posts[0]}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS')),h('a',{class:'btn',href:'#/profile/'+id,text:'View Profile'})))};
+function addBatch(){const f=document.createDocumentFragment();for(let i=0;i<BATCH;i++){const id=nextId.toString();nextId++;const c=mk(id);c.firstChild.innerHTML=portrait(id);f.append(c)}feed.insertBefore(f,sent);
+ const cards=feed.querySelectorAll('.card');if(cards.length>MAXC){let hgt=0;for(let i=0;i<20;i++){hgt+=cards[i].offsetHeight+22;cards[i].remove()}spacer.style.height=(parseFloat(spacer.style.height||0)+hgt)+'px'}}
+function buildFeed(){const v=$('#v-feed');
+ const inp=h('input',{type:'search',placeholder:'Search ID, name, rank, host…','aria-label':'Search profiles',autocomplete:'off',inputmode:'search'}),res=h('div',{id:'res',class:'frame',hidden:''});
+ v.append(h('a',{class:'back',href:'#/',text:'← Return to Main Profile'}),h('div',{class:'search'},h('svg',{viewBox:'0 0 20 20'}),inp),res);
+ v.querySelector('svg').innerHTML='<circle cx="8" cy="8" r="6" fill="none" stroke="#D5A13B" stroke-width="2"/><path d="M13 13l6 6" stroke="#D5A13B" stroke-width="2"/>';
+ spacer=h('div');feed=h('div');sent=h('div',{style:'height:1px'});feed.append(sent);v.append(spacer,feed);addBatch();addBatch();
+ io=new IntersectionObserver(e=>{if(e[0].isIntersecting)addBatch()},{rootMargin:'1500px'});io.observe(sent);
+ if(!('IntersectionObserver' in window))addEventListener('scroll',()=>{if(innerHeight+scrollY>document.body.scrollHeight-1500)addBatch()},{passive:true});
+ if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){feed.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const b=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*5+'deg');c.style.setProperty('--rx',(.5-(e.clientY-b.top)/b.height)*4+'deg')});feed.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}})}
+ let tok=0,tm;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>search(inp.value.trim(),res,++tok,()=>tok),180)})}
+const row=(g)=>{const a=h('a',{class:'res',href:'#/profile/'+g.id},h('span',{html:portrait(g.id,44)}),h('span',{},h('b',{text:g.nm}),h('small',{text:'ID '+g.id+' · '+g.rk+' · '+g.host})));return a};
+function search(q,res,my,cur){res.replaceChildren();if(!q){res.hidden=true;return}res.hidden=false;
+ if(/^\d+$/.test(q)){const id=norm(q);if(id!=='0'){res.append(h('small',{text:'Exact match'}),row(gen(id)))}else res.append(h('small',{text:'Profile IDs start at 1.'}));return}
+ const t=q.toLowerCase().split(/\s+/);let i=1,found=0;res.append(h('small',{text:'Matches among the first 3,000 profiles'}));
+ (function step(){if(my!==cur())return;for(const end=i+400;i<end&&i<=3000&&found<24;i++){const g=gen(String(i)),s=(g.nm+' '+g.rk+' '+g.des+' '+g.host+' '+g.bio).toLowerCase();if(t.every(w=>s.includes(w))){res.append(row(g));found++}}
+  if(i<=3000&&found<24)setTimeout(step,0);else if(!found)res.append(h('p',{text:'No profile matches. Try a name, rank or Shield Host.'}))})()}
+/* ---------- profile page ---------- */
+function buildProf(id){const g=gen(id),v=$('#v-prof');
+ v.replaceChildren(h('a',{class:'back',href:'#/infinite',text:'← Return to Infinite Profiles'}),
+ h('div',{class:'big frame'},h('div',{class:'frame',html:portrait(id)}),h('div',{},h('span',{class:'id',text:'PROFILE ID '+id}),h('h1',{text:g.nm}),
+  h('dl',{},...[['Rank',g.rk],['Designation',g.des],['Shield Host',g.host],['Faction','Imperium of Man'],['Homeworld','Terra']].flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})])),h('p',{text:g.bio}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS'),stat(g.posts.length,'RECORDS'),stat(0,'MEDIA')))),
+ h('h2',{text:'POSTS'}),...g.posts.map((t,i)=>post(t,'ENTRY '+(i+1))),h('h2',{text:'ACTIVITY RECORDS'}),...g.posts.map((t,i)=>h('p',{class:'act',text:'Record '+(i+1)+': '+t})),h('h2',{text:'MEDIA'}),h('p',{class:'tag',text:'No media records for this Custodian.'}))}
+/* ---------- router ---------- */
+history.scrollRestoration='manual';let cur='',built=false;const sc={};
+function route(){sc[cur]=scrollY;const hs=location.hash||'#/',p=hs.replace(/^#\/?/,'').split('/');
+ let k='main';if(p[0]==='infinite')k='feed';else if(p[0]==='profile'&&/^[1-9]\d*$/.test(p[1]||''))k='prof';
+ if(k==='feed'&&!built){buildFeed();built=true}if(k==='prof')buildProf(norm(p[1]));
+ $('#v-main').hidden=k!=='main';$('#v-feed').hidden=k!=='feed';$('#v-prof').hidden=k!=='prof';
+ cur=hs;scrollTo(0,k==='prof'?0:(sc[hs]||0))}
+buildMain();renderWall();route();addEventListener('hashchange',route);
+load();setInterval(()=>{if(!document.hidden)load()},60000);
+const off=()=>$('#ld').classList.add('off');setTimeout(off,900);
