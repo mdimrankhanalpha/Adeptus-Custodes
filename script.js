@@ -17,9 +17,30 @@ const OA=['His oath has not been broken in ten thousand years.','He speaks only 
 function gen(id){const r=rng(id),P=a=>a[r()*a.length|0],hi=r()*6|0,rk=P(RK),nm=P(A)+' '+P(B)+(r()<.35?' the '+P(E):'');
  const host=HOSTS[hi],bio=`${nm}, ${rk} of the ${host}, ${P(DU)} ${P(PL)}. ${P(OA)}`;
  const des='AC-'+BigInt(id).toString(36).toUpperCase().padStart(4,'0')+'-'+host.split(/\W+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
- const T=['Standing vigil at','Completed a patrol of','Sworn again before','Reported silence from','Inspected the wards of'];
- const posts=[0,1,2].map(()=>`${P(T)} ${P(PL)}. No shadow has passed.`);
- return{id,nm,rk,host,bio,des,posts}}
+ return{id,nm,rk,host,bio,des,n:count(id)}}
+const TIER=[[3,12],[13,60],[61,300],[301,1500],[1501,5000]];
+function count(id){const r=rng(id+'n'),x=r(),y=r(),t=TIER[x<.4?0:x<.68?1:x<.88?2:x<.97?3:4];return t[0]+Math.floor(y*(t[1]-t[0]+1))}
+const ACT=['Stood vigil at','Completed a patrol of','Renewed the oath before','Reported silence from','Inspected the wards of','Escorted an envoy through','Purged a rumour of heresy in','Kept the long watch over'];
+const END=['No shadow has passed.','The Emperor protects.','Nothing stirred.','The watch continues.','All oaths held.','The Golden Legion endures.'];
+const kind=(id,k)=>{const x=rng(id+':'+k)();return x<.42?'text':x<.72?'photo':x<.82?'gallery':x<.92?'video':'audio'};
+function postAt(id,k){const r=rng(id+':'+k+'t');r();const P=a=>a[r()*a.length|0],kd=kind(id,k),tg={text:'',photo:' Photograph attached.',gallery:' Two photographs attached.',video:' Recording attached.',audio:' Vox-record attached.'}[kd];
+ return{kind:kd,when:'CYCLE M41.'+String(999-(k*7%1000)).padStart(3,'0')+' · RECORD '+(k+1),text:`${P(ACT)} ${P(PL)}. ${P(END)}${r()<.5?' '+P(OA):''}${tg}`}}
+let AC,playing;
+function chant(box,btn,seed){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ if(playing){const p=playing;playing=null;p.g.gain.value=0;p.o.forEach(o=>{try{o.stop()}catch{}});p.box.classList.remove('on');p.btn.textContent='▶';if(p.box===box)return}
+ AC=AC||new C();AC.resume&&AC.resume();const g=AC.createGain(),t=AC.currentTime,r=rng(seed),b=110+(r()*5|0)*14,
+ o=[1,1.5,2,2.25].map((m,i)=>{const x=AC.createOscillator();x.type=i%2?'triangle':'sine';x.frequency.value=b*m*(1+(r()-.5)*.01);x.connect(g);x.start(t);x.stop(t+8);return x});
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1.5);g.gain.linearRampToValueAtTime(0,t+8);g.connect(AC.destination);
+ box.classList.add('on');btn.textContent='❚❚';const me={g,o,box,btn};playing=me;o[0].onended=()=>{if(playing===me)playing=null;box.classList.remove('on');btn.textContent='▶'}}
+function gmedia(o,id,k){if(o.kind==='text')return null;const d=h('div',{class:'media'}),s=id+'#'+k;
+ if(o.kind==='photo'||o.kind==='gallery'){for(let i=0;i<(o.kind==='photo'?1:2);i++)d.append(h('div',{class:'ph',html:portrait(s+'.'+i),title:'Archive photograph'}))}
+ else if(o.kind==='video'){const b=h('button',{type:'button',class:'pb','aria-label':'Play archive recording',text:'▶'}),v=h('div',{class:'vid'},h('div',{html:portrait(s+'v')}),b,h('small',{text:'ARCHIVE RECORDING · 0:12'}),h('div',{class:'bar'},h('i')));
+  b.onclick=()=>{const on=v.classList.toggle('on');b.textContent=on?'❚❚':'▶';if(on)setTimeout(()=>{v.classList.remove('on');b.textContent='▶'},12000)};d.append(v)}
+ else{const r=rng(s+'a'),b=h('button',{type:'button',class:'pb','aria-label':'Play vox-record',text:'▶'}),bars=[...Array(32)].map((_,i)=>`<rect x="${i*3.7}" y="${12-r()*10-1}" width="2.2" height="${2+r()*20|0}" fill="#D5A13B"/>`).join(''),
+  a=h('div',{class:'aud'},b,h('span',{class:'wave',html:`<svg viewBox="0 0 120 24" preserveAspectRatio="none">${bars}</svg>`}),h('small',{text:'VOX-RECORD · 0:08'}),h('div',{class:'bar'},h('i')));b.onclick=()=>chant(a,b,s);d.append(a)}
+ return d}
+function gpost(id,k){const o=postAt(id,k),e=post(o.text,o.when),m=gmedia(o,id,k);if(m)e.append(m);return e}
+
 /* ---------- procedural SVG portrait ---------- */
 let U=0;
 const fth=(cx,cy,n,len,d,c,w)=>{let s='';for(let i=0;i<n;i++)s+=`<path d="M${cx} ${cy+i*2}Q${cx+d*len*.45} ${cy-9+i*2.4} ${cx+d*(6+i*len/n)} ${cy-5+i*3.4}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;return s};
@@ -27,6 +48,9 @@ const BGC=[['#6a4414','#140b05'],['#241216','#050405'],['#9a1020','#1a0306'],['#
 function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hue=P([37,39,41,43,45]),L=P([52,56,60]),
  g1=`hsl(${hue} 78% ${L+16}%)`,g2=`hsl(${hue} 68% ${L}%)`,g3=`hsl(${hue} 60% ${L-22}%)`,pl=P(['#9D1020','#c0182b','#7a0c18','#b5121f']),gem=P(['#d4142a','#ff3b30','#b50d22']),
  bg=r()*6|0,sw=28+(r()*12|0),rx=sw+14,hs=r()*4|0,sh=r()*4|0,wp=r()*4|0,pst=r()*3|0,flip=r()<.5,F=`url(#${u}g)`,H=`url(#${u}h)`,N=`url(#${u}n)`,K='#2a1a08',cx=100-rx;
+ const S=`url(#${u}d)`,tp=`M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z`;
+ const rays=`<g fill="${g1}" opacity=".13">${[...Array(9)].map((_,i)=>{const a=i*.7,f=t=>(100+240*Math.cos(t)).toFixed(0)+' '+(92+240*Math.sin(t)).toFixed(0);return`<path d="M100 92L${f(a)}L${f(a+.1)}Z"/>`}).join('')}</g>`;
+ const laurel=`<g fill="${g1}" opacity=".85">${[0,1,2,3,4,5].map(i=>{const x=79+i*1.1,y=60+i*6.5,a=-28+i*7;return`<ellipse cx="${x}" cy="${y}" rx="1.4" ry="3.6" transform="rotate(${a} ${x} ${y})"/><ellipse cx="${200-x}" cy="${y}" rx="1.4" ry="3.6" transform="rotate(${-a} ${200-x} ${y})"/>`}).join('')}</g>`;
  const D=[`<rect x="6" y="36" width="16" height="204" fill="${g3}" opacity=".5"/><rect x="178" y="36" width="16" height="204" fill="${g3}" opacity=".5"/><path d="M6 36h16M178 36h16" stroke="${g1}" stroke-width="4"/><path d="M22 70Q100-20 178 70" fill="none" stroke="${g1}" opacity=".4" stroke-width="3"/>`,
  `<path d="M20 240V90l12-48 12 48v150M156 240V90l12-48 12 48v150M60 240V120l10-34 10 34v120" fill="#000" opacity=".55"/>`,
  `<circle cx="50" cy="50" r="46" fill="#ff3040" opacity=".18"/><path d="M0 196Q50 164 100 190T200 180V240H0z" fill="#000" opacity=".55"/><path d="M130 200l8-60 8 60M165 200l6-44 6 44" stroke="#000" stroke-width="5" opacity=".6"/>`,
@@ -38,7 +62,7 @@ function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hu
  const up=`<path d="M100 40C76-14 46 4 54 44C68 26 86 30 96 50Z" fill="${pl}"/><path d="M100 40C124-14 154 4 146 44C132 26 114 30 104 50Z" fill="#7a0c18"/><path d="M100 38C86-10 114-10 100 38Z" fill="#e03a48" opacity=".8"/>`;
  const plume=`<g class="pl">${pst==2?up:`<g transform="${pst==1?'translate(200 0) scale(-1 1)':''}">${pb}</g>`}</g>`;
  const pd=[`M${cx-26} 152Q${cx-30} 110 ${cx} 110Q${cx+24} 110 ${cx+22} 154Z`,`M${cx-28} 154L${cx-20} 114L${cx+8} 106L${cx+24} 154Z`,`M${cx-26} 152Q${cx-30} 108 ${cx} 108Q${cx+24} 108 ${cx+22} 154Z`,`M${cx-24} 156Q${cx-36} 116 ${cx-6} 102Q${cx+24} 106 ${cx+22} 156Z`][sh];
- const pauld=`<path d="${pd}" fill="${H}" stroke="${K}" stroke-width="1.5"/><path d="${pd}" fill="${N}" opacity=".55"/><path d="${pd}" fill="none" stroke="${g1}" stroke-width="1.2" opacity=".8"/>${sh==2?`<path d="M${cx-24} 170Q${cx-26} 146 ${cx} 146Q${cx+22} 146 ${cx+20} 172Z" fill="${H}" stroke="${K}"/>`:''}${fth(cx+6,126,6,20,-1,K,3.4)}${fth(cx+6,126,6,20,-1,g1,1.8)}<circle cx="${cx-2}" cy="140" r="8" fill="${pl}" stroke="${g1}" stroke-width="1.5"/><circle cx="${cx-2}" cy="140" r="5.4" fill="#e9dfc8"/><circle cx="${cx-3.8}" cy="139" r="1.1" fill="#222"/><circle cx="${cx-.4}" cy="139" r="1.1" fill="#222"/><path d="M${cx-4} 143h4" stroke="#222"/><circle cx="${cx+8}" cy="118" r="3" fill="${gem}" stroke="${g1}"/>`;
+ const pauld=`<path d="${pd}" fill="${H}" stroke="${K}" stroke-width="1.5"/><path d="${pd}" fill="${N}" opacity=".55"/><path d="${pd}" fill="${S}"/><path d="${pd}" fill="none" stroke="${g1}" stroke-width="1.2" opacity=".8"/>${[0,1,2,3].map(i=>`<circle cx="${cx-17+i*9}" cy="${151-(i%3?0:2)}" r="1" fill="${g1}"/>`).join('')}${sh==2?`<path d="M${cx-24} 170Q${cx-26} 146 ${cx} 146Q${cx+22} 146 ${cx+20} 172Z" fill="${H}" stroke="${K}"/>`:''}${fth(cx+6,126,6,20,-1,K,3.4)}${fth(cx+6,126,6,20,-1,g1,1.8)}<circle cx="${cx-2}" cy="140" r="8" fill="${pl}" stroke="${g1}" stroke-width="1.5"/><circle cx="${cx-2}" cy="140" r="5.4" fill="#e9dfc8"/><circle cx="${cx-3.8}" cy="139" r="1.1" fill="#222"/><circle cx="${cx-.4}" cy="139" r="1.1" fill="#222"/><path d="M${cx-4} 143h4" stroke="#222"/><circle cx="${cx+8}" cy="118" r="3" fill="${gem}" stroke="${g1}"/><path d="M${cx+14} 152v28" stroke="${g1}"/><rect x="${cx+8}" y="160" width="12" height="17" fill="#e9dfc8" stroke="${K}" stroke-width=".6"/><path d="M${cx+10} 164h8M${cx+10} 168h8M${cx+10} 172h5" stroke="#8a6a3a" stroke-width=".6"/><circle cx="${cx+14}" cy="179" r="3.4" fill="${pl}" stroke="${g1}"/>`;
  const bands=[62,100,140,190,226].map(y=>`<rect x="29" y="${y}" width="10" height="4" rx="1" fill="${F}" stroke="${K}" stroke-width=".5"/>`).join('');
  const shaft=`<rect x="31.5" y="40" width="5" height="200" fill="#1c1c20" stroke="#000" stroke-width=".5"/><rect x="33" y="40" width="1.2" height="200" fill="#fff" opacity=".15"/>${bands}`;
  const W=[`${shaft}<path d="M34 2Q46 24 40 46H28Q22 24 34 2Z" fill="url(#${u}s)" stroke="#222"/><path d="M34 8V44" stroke="${g1}"/>${fth(34,48,5,16,-1,g1,2)}${fth(34,48,5,16,1,g1,2)}<circle cx="34" cy="50" r="3.4" fill="${gem}" stroke="${g1}"/>`,
@@ -47,7 +71,7 @@ function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hu
  `${shaft}<circle cx="34" cy="22" r="26" fill="url(#${u}e)" opacity=".5" class="eye"/><path d="M34 0L52 20L44 42L34 38L24 42L16 20Z" fill="url(#${u}s)" stroke="${g1}"/><path d="M34 0L52 20L44 42L34 38L24 42L16 20Z" fill="none" stroke="#ff3040" stroke-width="1.2" class="eye"/><rect x="26" y="42" width="16" height="7" rx="2" fill="${F}" stroke="${K}"/><circle cx="34" cy="26" r="3" fill="${gem}"/>`][wp];
  const arm=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}Q${x2} ${y1+6} ${x2} ${y2}" stroke="${K}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M${x1} ${y1}Q${x2} ${y1+6} ${x2} ${y2}" stroke="${H}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${x2-6} ${y2-14}h12M${x2-6} ${y2-8}h12" stroke="${g1}" opacity=".8"/>`;
  const fist=(x,y)=>`<rect x="${x-9}" y="${y-8}" width="18" height="16" rx="4" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M${x-3} ${y-8}v16M${x+3} ${y-8}v16" stroke="${K}" opacity=".7"/>`;
- const eagle=`${fth(100,150,8,sw-6,-1,K,3.4)}${fth(100,150,8,sw-6,1,K,3.4)}${fth(100,150,8,sw-6,-1,g1,1.8)}${fth(100,150,8,sw-6,1,g1,1.8)}<path d="M100 138l7 12-4 24h-6l-4-24z" fill="${F}" stroke="${K}"/><circle cx="100" cy="137" r="4.5" fill="${F}" stroke="${K}"/><path d="M104 137l5 2-5 2" fill="${g1}"/><path d="M96 176l-4 10M100 176v12M104 176l4 10" stroke="${g1}" stroke-width="2"/><circle cx="100" cy="156" r="3.2" fill="${gem}" stroke="${g1}"/>`;
+ const eagle=`${fth(100,150,8,sw-6,-1,K,3.4)}${fth(100,150,8,sw-6,1,K,3.4)}${fth(100,150,8,sw-6,-1,g1,1.8)}${fth(100,150,8,sw-6,1,g1,1.8)}${fth(100,160,6,sw-18,-1,g2,1.5)}${fth(100,160,6,sw-18,1,g2,1.5)}<path d="M100 138l7 12-4 24h-6l-4-24z" fill="${F}" stroke="${K}"/><circle cx="100" cy="137" r="4.5" fill="${F}" stroke="${K}"/><path d="M104 137l5 2-5 2" fill="${g1}"/><path d="M96 176l-4 10M100 176v12M104 176l4 10" stroke="${g1}" stroke-width="2"/><circle cx="100" cy="156" r="3.2" fill="${gem}" stroke="${g1}"/>`;
  const hm=['M75 104Q73 52 100 49Q127 52 125 104L121 110H79Z','M77 106L78 64L100 46L122 64L123 106L119 111H81Z','M73 108Q70 58 100 52Q130 58 127 108L122 113H78Z','M79 109L75 72Q100 38 125 72L121 109L117 112H83Z'][hs];
  const crest=hs%2?`<path d="M95 48L100 12L105 48Z" fill="${F}" stroke="${K}"/><path d="M100 18V46" stroke="${pl}" stroke-width="1.6"/>`:`<path d="M93 50h14l-2-10H95z" fill="${F}" stroke="${K}"/><path d="M100 22l-5 18h10z" fill="${g1}" stroke="${K}"/>`;
  const slits=[0,1,2,3,4,5].map(i=>`<path d="M${88+i*4.8} 93v11" stroke="#050203" stroke-width="1.4"/>`).join('');
@@ -60,31 +84,32 @@ function portrait(id,sz){const r=rng(id+'p'),P=a=>a[r()*a.length|0],u='p'+U++,hu
 <radialGradient id="${u}r" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="${pl}" stop-opacity=".6"/><stop offset="1" stop-color="${pl}" stop-opacity="0"/></radialGradient>
 <radialGradient id="${u}v"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>
 <pattern id="${u}n" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5Q1.7 0 3.5 3.5T7 3.5M3.5 0v7" stroke="#1a0d04" stroke-width=".5" fill="none"/></pattern>
+<linearGradient id="${u}d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<pattern id="${u}m" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5h5M2.5 0v5M0 0l5 5" stroke="#fff3c0" stroke-width=".25"/></pattern>
 <g id="${u}pd">${pauld}</g></defs>
-<rect width="200" height="240" fill="url(#${u}b)"/><circle cx="100" cy="100" r="95" fill="url(#${u}r)"/>${D}
+<rect width="200" height="240" fill="url(#${u}b)"/><circle cx="100" cy="100" r="95" fill="url(#${u}r)"/>${D}${rays}
 <circle cx="100" cy="92" r="76" fill="none" stroke="${g1}" opacity=".3" stroke-width="2"/><circle cx="100" cy="92" r="68" fill="none" stroke="${g2}" opacity=".35" stroke-dasharray="2 5" stroke-width="3"/>
 <g opacity=".4">${fth(100,16,7,40,-1,g1,2)}${fth(100,16,7,40,1,g1,2)}</g>${emb}${plume}
-<path d="M${100-sw-26} 240L${100-sw-6} 118Q100 98 ${100+sw+6} 118L${100+sw+26} 240Z" fill="#43070E"/><path d="M${100-sw-12} 240L${100-sw+2} 130M${100+sw+12} 240L${100+sw-2} 130M${100-sw-20} 230L${100-sw-4} 140" stroke="#7a0c18" stroke-width="2" opacity=".7"/>
+<path d="M${100-sw-26} 240L${100-sw-6} 118Q100 98 ${100+sw+6} 118L${100+sw+26} 240Z" fill="#43070E"/><path d="M${100-sw-12} 240L${100-sw+2} 130M${100+sw+12} 240L${100+sw-2} 130M${100-sw-20} 230L${100-sw-4} 140" stroke="#7a0c18" stroke-width="2" opacity=".7"/><path d="M${100-sw-6} 200L${100-sw+6} 150M${100+sw+6} 200L${100+sw-6} 150" stroke="#c01c30" stroke-width="1.2" opacity=".35"/>
 <g transform="${flip?'translate(200 0) scale(-1 1)':''}">${W}${arm(cx+2,150,34,170)}${fist(34,172)}${arm(100+rx-2,150,152,198)}${fist(152,204)}</g>
-<path d="M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z" fill="${N}" opacity=".5"/>
+<path d="M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z" fill="${F}" stroke="${K}" stroke-width="1.5"/><path d="M${100-sw} 126Q100 106 ${100+sw} 126L${108-sw} 190L${114-sw} 240H${86+sw}L${92+sw} 190Z" fill="${N}" opacity=".5"/><path d="${tp}" fill="url(#${u}m)" opacity=".22"/><path d="${tp}" fill="${S}"/><path d="${tp}" fill="none" stroke="#fff3c0" stroke-width=".8" opacity=".35" transform="translate(-.8 -.8)"/>
 ${eagle}
 ${[200,212,224].map(y=>`<rect x="${112-sw}" y="${y}" width="${2*sw-24}" height="9" rx="3" fill="${F}" stroke="${K}"/>`).join('')}
 <rect x="${106-sw}" y="188" width="${2*sw-12}" height="8" fill="${F}" stroke="${K}"/><circle cx="100" cy="196" r="13" fill="${g3}" stroke="${g1}" stroke-width="1.5"/><circle cx="100" cy="196" r="10.5" fill="none" stroke="${g1}" stroke-width="2.6" stroke-dasharray="2 1.6"/><circle cx="100" cy="195" r="6" fill="#e9dfc8"/><circle cx="97.8" cy="194" r="1.3" fill="#222"/><circle cx="102.2" cy="194" r="1.3" fill="#222"/><path d="M98 198.5h4" stroke="#222" stroke-width="1.2"/>
 <path d="M90 214h20l-4 26h-12z" fill="${pl}" stroke="${K}"/>
 <use href="#${u}pd"/><use href="#${u}pd" transform="translate(200 0) scale(-1 1)"/>
 <path d="M82 112Q100 103 118 112L124 128Q100 119 76 128Z" fill="${H}" stroke="${K}"/><circle cx="100" cy="119" r="3" fill="${gem}" stroke="${g1}"/>
-<path d="${hm}" fill="${H}" stroke="${K}" stroke-width="1.5"/><path d="${hm}" fill="${N}" opacity=".6"/><path d="M100 49V80M88 58Q82 76 83 98" stroke="${g1}" stroke-width="1.6" fill="none" opacity=".8"/>${crest}
+<path d="${hm}" fill="${H}" stroke="${K}" stroke-width="1.5"/><path d="${hm}" fill="${N}" opacity=".6"/><path d="${hm}" fill="${S}"/><path d="${hm}" fill="none" stroke="#fff3c0" stroke-width=".8" opacity=".4" transform="translate(-.8 -.8)"/>${laurel}<path d="M100 49V80M88 58Q82 76 83 98" stroke="${g1}" stroke-width="1.6" fill="none" opacity=".8"/>${crest}
 <path d="M76 74Q100 67 124 74V81Q100 76 76 81Z" fill="${F}" stroke="${K}"/><circle cx="100" cy="72" r="2.6" fill="${gem}" stroke="${g1}"/>
 <path d="M80 81Q100 76 120 81L118 89Q100 85 82 89Z" fill="#050203"/>
-<circle cx="91" cy="84" r="9" fill="url(#${u}e)" class="eye"/><circle cx="109" cy="84" r="9" fill="url(#${u}e)" class="eye"/><ellipse cx="91" cy="84" rx="4" ry="1.7" fill="#ff5050"/><ellipse cx="109" cy="84" rx="4" ry="1.7" fill="#ff5050"/>
+<circle cx="91" cy="84" r="9" fill="url(#${u}e)" class="eye"/><circle cx="109" cy="84" r="9" fill="url(#${u}e)" class="eye"/><ellipse cx="91" cy="84" rx="4" ry="1.7" fill="#ff5050"/><ellipse cx="109" cy="84" rx="4" ry="1.7" fill="#ff5050"/><path d="M62 84h76" stroke="#ff4040" opacity=".3" stroke-width=".8" class="eye"/>
 <path d="M76 84L82 90L85 109L79 107Z" fill="${g3}" stroke="${K}"/><path d="M124 84L118 90L115 109L121 107Z" fill="${g3}" stroke="${K}"/>
-<path d="M82 90Q100 86 118 90L115 106Q100 112 85 106Z" fill="${F}" stroke="${K}"/>${slits}
+<path d="M82 90Q100 86 118 90L115 106Q100 112 85 106Z" fill="${F}" stroke="${K}"/><path d="M82 90Q100 86 118 90L115 106Q100 112 85 106Z" fill="${S}"/>${slits}
 <circle cx="76" cy="92" r="4.2" fill="${F}" stroke="${K}"/><circle cx="124" cy="92" r="4.2" fill="${F}" stroke="${K}"/><circle cx="76" cy="92" r="1.6" fill="${gem}"/><circle cx="124" cy="92" r="1.6" fill="${gem}"/>
-<rect width="200" height="240" fill="url(#${u}v)"/></svg>`}
+<ellipse cx="40" cy="236" rx="70" ry="14" fill="${pl}" opacity=".35"/><ellipse cx="170" cy="238" rx="60" ry="12" fill="#ff5060" opacity=".15"/><rect width="200" height="240" fill="url(#${u}v)"/></svg>`}
 /* ---------- posts (Post.txt) ---------- */
-const parse=t=>{t=t.replace(/\r/g,'');const un=x=>x.trim().replace(/^\$\s*([\s\S]*?)\s*\$$/,'$1').trim();
- if(/^[ \t]*\$[ \t]*$/m.test(t))return t.split(/^[ \t]*\$[ \t]*$/m).map(un).filter(Boolean);
- return[...t.matchAll(/^[ \t]*\$([\s\S]*?)\$[ \t]*$/gm)].map(m=>m[1].trim()).filter(Boolean)};
+const parse=t=>{t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/[\uFF04\uFE69]/g,'$').replace(/\u200B/g,'').replace(/[\u00A0\u2028\u2029]/g,' ');
+ return t.split('\n').map(l=>l.replace(/^\s*\$(?!\d)/,'\u0001').replace(/(^|\D)\$\s*$/,'$1\u0001').replace(/(\s)\$(\s)/g,'$1\u0001$2')).join('\n').split('\u0001').map(x=>x.trim()).filter(Boolean)};
 const URLRE=/https?:\/\/[^\s<>"']+/g,IMGX=/\.(png|jpe?g|gif|webp|avif|svg)$/i,VIDX=/\.(mp4|webm|ogv|mov)$/i,AUDX=/\.(mp3|wav|ogg|m4a|flac|aac)$/i;
 function classify(raw){raw=raw.replace(/[.,;:!?)]+$/,'');let u;try{u=new URL(raw)}catch{return null}if(!/^https?:$/.test(u.protocol))return null;
  let href=u.href,orig=null,host=u.hostname.replace(/^www\./,'');
@@ -121,14 +146,17 @@ function buildMain(){const v=$('#v-main');v.replaceChildren(
  h('h2',{text:'ACTIVITY WALL'}),h('div',{class:'tool',id:'pt'}),h('div',{id:'wall'}))}
 function renderWall(){const ms=$('#ms'),pt=$('#pt'),w=$('#wall');if(!ms)return;
  ms.replaceChildren(stat(posts.length,'POSTS'),stat(cnt('img'),'PHOTOS'),stat(cnt('vid')+cnt('yt'),'VIDEOS'),stat(cnt('aud'),'AUDIO'),stat('∞','PROFILES'));
- pt.replaceChildren(h('button',{type:'button',text:'⟳ Refresh posts',onclick:()=>load()}),h('span',{text:stamp?'Updated '+stamp.toLocaleTimeString():'Not yet updated'}),fail?h('span',{class:'warn',text:'Archive unreachable — showing last loaded posts.'}):null);
- pt.firstChild.onclick=()=>load();
+ pt.replaceChildren(h('button',{type:'button',text:'⟳ Refresh posts',onclick:()=>load()}),h('span',{text:posts.length+' posts · '+(stamp?'Updated '+stamp.toLocaleTimeString():'Not yet updated')}),fail?h('span',{class:'warn',text:'Post.txt unreachable ('+fail+') — showing last loaded posts.'}):null);
+ pt.firstChild.onclick=()=>load(true);
  w.replaceChildren(...(posts.length?posts.map((t,i)=>post(t,'ARCHIVE ENTRY '+(posts.length-i))):[h('p',{class:'warn',text:'No posts yet. Add posts to Post.txt as $ text $ blocks.'})]))}
-async function load(){try{const r=await fetch(PURL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();fail=false;stamp=new Date();
-  if(t!==lastText){lastText=t;posts=parse(t);try{localStorage.setItem('ac_posts',t)}catch{}renderWall()}else renderWall()}catch{fail=true;renderWall()}}
+const API='https://api.github.com/repos/mdimrankhanalpha/Adeptus-Custodes/contents/Post.txt?ref=main',CDN='https://cdn.jsdelivr.net/gh/mdimrankhanalpha/Adeptus-Custodes@main/Post.txt';
+async function load(manual){const T=Date.now(),src=[[PURL+'?t='+T],[API+'&t='+T,{headers:{Accept:'application/vnd.github.raw+json'}}],[CDN+'?t='+T]];if(manual)src.unshift(src.splice(1,1)[0]);
+ let t=null,why='';for(const[u,o]of src){try{const r=await fetch(u,Object.assign({cache:'no-store'},o));if(!r.ok){why='HTTP '+r.status;continue}t=await r.text();why='';break}catch(e){why='network'}}
+ if(t==null){fail=why||'error';renderWall();return}fail=false;stamp=new Date();
+ if(t!==lastText){lastText=t;posts=parse(t);try{localStorage.setItem('ac_posts',t)}catch{}}renderWall()}
 /* ---------- feed ---------- */
 let nextId=1n,spacer,feed,sent,io;const BATCH=10,MAXC=40;
-const mk=(id,big)=>{const g=gen(id);return h('article',{class:'card frame tilt','data-id':id},h('div',{class:'pt',html:''}),h('div',{class:'ci'},h('span',{class:'id',text:'PROFILE ID '+id}),h('h3',{text:g.nm}),h('span',{class:'tag',text:g.rk+' · '+g.des+' · '+g.host}),h('p',{text:g.bio}),h('p',{class:'act',text:g.posts[0]}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS')),h('a',{class:'btn',href:'#/profile/'+id,text:'View Profile'})))};
+const mk=(id,big)=>{const g=gen(id);return h('article',{class:'card frame tilt','data-id':id},h('div',{class:'pt',html:''}),h('div',{class:'ci'},h('span',{class:'id',text:'PROFILE ID '+id}),h('h3',{text:g.nm}),h('span',{class:'tag',text:g.rk+' · '+g.des+' · '+g.host}),h('p',{text:g.bio}),h('p',{class:'act',text:postAt(id,0).text}),h('div',{class:'stats'},stat(id,'ID'),stat(g.n,'POSTS')),h('a',{class:'btn',href:'#/profile/'+id,text:'View Profile'})))};
 function addBatch(){const f=document.createDocumentFragment();for(let i=0;i<BATCH;i++){const id=nextId.toString();nextId++;const c=mk(id);c.firstChild.innerHTML=portrait(id);f.append(c)}feed.insertBefore(f,sent);
  const cards=feed.querySelectorAll('.card');if(cards.length>MAXC){let hgt=0;for(let i=0;i<16;i++){hgt+=cards[i].offsetHeight+22;cards[i].remove()}spacer.style.height=(parseFloat(spacer.style.height||0)+hgt)+'px'}}
 function buildFeed(){const v=$('#v-feed');
@@ -146,11 +174,16 @@ function search(q,res,my,cur){res.replaceChildren();if(!q){res.hidden=true;retur
  (function step(){if(my!==cur())return;for(const end=i+400;i<end&&i<=3000&&found<24;i++){const g=gen(String(i)),s=(g.nm+' '+g.rk+' '+g.des+' '+g.host+' '+g.bio).toLowerCase();if(t.every(w=>s.includes(w))){res.append(row(g));found++}}
   if(i<=3000&&found<24)setTimeout(step,0);else if(!found)res.append(h('p',{text:'No profile matches. Try a name, rank or Shield Host.'}))})()}
 /* ---------- profile page ---------- */
-function buildProf(id){const g=gen(id),v=$('#v-prof');
+let pio;
+function buildProf(id){const g=gen(id),v=$('#v-prof');pio&&pio.disconnect();let ph=0,vd=0,au=0;
+ for(let i=0;i<g.n;i++){const x=kind(id,i);if(x==='photo')ph++;else if(x==='gallery')ph+=2;else if(x==='video')vd++;else if(x==='audio')au++}
+ const list=h('div'),sp=h('div'),sent=h('div',{style:'height:1px'});let n=0;
+ const more=()=>{const f=document.createDocumentFragment();for(let i=0;i<12&&n<g.n;i++)f.append(gpost(id,n++));list.append(f);const c=list.children;if(c.length>48){let hh=0;for(let i=0;i<16;i++){hh+=c[0].offsetHeight+14;c[0].remove()}sp.style.height=(parseFloat(sp.style.height||0)+hh)+'px'}if(n>=g.n)pio.disconnect()};
  v.replaceChildren(h('a',{class:'back',href:'#/infinite',text:'← Return to Infinite Profiles'}),
  h('div',{class:'big frame spin'},h('div',{class:'frame',html:portrait(id)}),h('div',{},h('span',{class:'id',text:'PROFILE ID '+id}),h('h1',{text:g.nm}),
-  h('dl',{},...[['Rank',g.rk],['Designation',g.des],['Shield Host',g.host],['Faction','Imperium of Man'],['Homeworld','Terra']].flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})])),h('p',{text:g.bio}),h('div',{class:'stats'},stat(id,'ID'),stat(g.posts.length,'POSTS'),stat(g.posts.length,'RECORDS'),stat(0,'MEDIA')))),
- h('h2',{text:'POSTS'}),...g.posts.map((t,i)=>post(t,'ENTRY '+(i+1))),h('h2',{text:'ACTIVITY RECORDS'}),...g.posts.map((t,i)=>h('p',{class:'act',text:'Record '+(i+1)+': '+t})),h('h2',{text:'MEDIA'}),h('p',{class:'tag',text:'No media records for this Custodian.'}))}
+  h('dl',{},...[['Rank',g.rk],['Designation',g.des],['Shield Host',g.host],['Faction','Imperium of Man'],['Homeworld','Terra']].flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})])),h('p',{text:g.bio}),h('div',{class:'stats'},stat(id,'ID'),stat(g.n,'POSTS'),stat(ph,'PHOTOS'),stat(vd,'VIDEOS'),stat(au,'AUDIO')))),
+ h('h2',{text:'POSTS · ACTIVITY · MEDIA'}),sp,list,sent);
+ pio=new IntersectionObserver(e=>{if(e[0].isIntersecting&&n<g.n)more()},{rootMargin:'1500px'});more();more();pio.observe(sent)}
 /* ---------- router ---------- */
 history.scrollRestoration='manual';let cur='',built=false;const sc={};
 function route(){sc[cur]=scrollY;const hs=location.hash||'#/',p=hs.replace(/^#\/?/,'').split('/');
