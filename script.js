@@ -1,5 +1,7 @@
 (() => {
 'use strict';
+// Older Android browsers (before Chrome 86) lack replaceChildren; without this nothing renders.
+[Element, DocumentFragment].forEach(T => { if (!T.prototype.replaceChildren) T.prototype.replaceChildren = function (...kids) { while (this.firstChild) this.removeChild(this.firstChild); this.append(...kids); }; });
 const RAW = 'https://raw.githubusercontent.com/mdimrankhanalpha/Adeptus-Custodes/main/';
 const REPO = 'https://github.com/mdimrankhanalpha/Adeptus-Custodes';
 const REFRESH_MS = 3 * 60 * 1000;
@@ -151,6 +153,9 @@ function crest(key, hostIndex) {
     const arm = r.int(0, 3), ang = r.int(24, 44);
     const head = ['<path d="M200 12l17 48-12 30h-10l-12-30z"/>', '<path d="M195 30c55 5 55 70 0 78l10-39z"/><path d="M200 8l6 24h-12z"/>', '<path d="M200 6q22 52 10 100h-20q-12-48 10-100z"/>', '<circle cx="200" cy="52" r="26" fill="none" stroke="url(#g)" stroke-width="9"/><path d="M200 8l9 30h-18z"/>'][arm];
     for (const a of [-ang, ang]) s += `<g transform="rotate(${a} 200 260)" fill="url(#g)" stroke="#1b0d04" stroke-width="2"><path d="M195 80h10v390h-10z"/>${head}<circle cx="200" cy="468" r="11"/><path d="M188 108h24v9h-24z"/></g>`;
+    // halo and rivets
+    s += `<g fill="none" stroke="${g[1]}"><circle cx="200" cy="245" r="184" stroke-opacity=".35" stroke-width="2"/><circle cx="200" cy="245" r="172" stroke-opacity=".5" stroke-width="7" stroke-dasharray="2 13"/><circle cx="200" cy="245" r="158" stroke-opacity=".25"/></g>`;
+    for (let y = 80; y < 440; y += 60) s += `<circle cx="20" cy="${y}" r="3.5" fill="${g[0]}"/><circle cx="380" cy="${y}" r="3.5" fill="${g[0]}"/>`;
     // mantling
     const feathers = r.int(5, 9), spread = r.int(9, 15), len = r.int(100, 145), mk = r.int(0, 2);
     for (const side of [1, -1]) { let w = ''; for (let i = 0; i < feathers; i++) { const L = len - i * 8, y = 150 + i * spread * 1.5; w += mk === 0 ? `<path d="M276 ${y}q${L * .5}-34 ${L}-${58 - i * 4}q-${L * .22} 52-${L} ${78}z"/>` : mk === 1 ? `<path d="M280 ${y}c70-60 ${L} 0 ${L - 28} 36c0-30-40-34-${L - 28} 4z"/>` : `<path d="M280 ${y}l${L} ${i * 6 - 30}-24 24z"/>`; } s += `<g fill="url(#${r() < .35 ? 'f' : 'g'})" stroke="#ffd477" stroke-opacity=".55" ${side < 0 ? 'transform="matrix(-1 0 0 1 400 0)"' : ''}>${w}</g>`; }
@@ -207,9 +212,9 @@ function classify(str) {
   if (h === 'youtu.be' || h === 'youtube.com' || h === 'youtube-nocookie.com') {
     const short = parts[0] === 'shorts';
     const v = yid(h === 'youtu.be' ? parts[0] : u.searchParams.get('v') || (['shorts', 'embed', 'live'].includes(parts[0]) ? parts[1] : ''));
-    const list = (u.searchParams.get('list') || '').match(/^[\w-]+$/)?.[0];
-    if (v) return { ...m, kind: 'youtube', label: short ? 'YouTube Short' : 'YouTube video', tall: short, embed: `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0${list ? '&list=' + list : ''}`, thumb: `https://i.ytimg.com/vi/${v}/hqdefault.jpg` };
-    if (list) return { ...m, kind: 'youtube', label: 'YouTube playlist', embed: `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1` };
+    const list = (u.searchParams.get('list') || '').match(/^[\w-]+$/);
+    if (v) return { ...m, kind: 'youtube', label: short ? 'YouTube Short' : 'YouTube video', tall: short, embed: `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0${list ? '&list=' + list[0] : ''}`, thumb: `https://i.ytimg.com/vi/${v}/hqdefault.jpg` };
+    if (list) return { ...m, kind: 'youtube', label: 'YouTube playlist', embed: `https://www.youtube-nocookie.com/embed/videoseries?list=${list[0]}&autoplay=1` };
     return { ...m, label: /^(@|channel$|c$|user$)/.test(parts[0] || '') || (parts[0] || '').startsWith('@') ? 'YouTube channel' : 'YouTube' };
   }
   if (h === 'github.com' && parts.length > 4 && parts[2] === 'blob') {
@@ -295,7 +300,7 @@ function mediaBlock(list) {
 function postCard(p) {
   const body = el('div', { class: 'body', dir: 'auto' }, linkified(p.text));
   const card = el('article', { class: 'post' + (p.media.length ? '' : ' textonly') },
-    el('header', null, el('span', null, 'ARCHIVE ENTRY ' + String(p.n).padStart(3, '0')), el('span', null, p.date || (p.media.length ? `${p.media.length} attachment${p.media.length > 1 ? 's' : ''}` : 'Text record'))), body);
+    el('header', null, el('span', { class: 'entry' }, el('i', null, String(p.n)), 'ARCHIVE ENTRY ' + String(p.n).padStart(3, '0')), el('span', null, p.date || (p.media.length ? `${p.media.length} attachment${p.media.length > 1 ? 's' : ''}` : 'Text record'))), body);
   if (p.text.length > 900 || p.text.split('\n').length > 16) {
     body.classList.add('clamp');
     const b = el('button', { type: 'button', class: 'btn small ghost more', 'aria-expanded': 'false' }, 'Read full record');
@@ -303,8 +308,12 @@ function postCard(p) {
     card.append(b);
   }
   if (p.media.length) card.append(mediaBlock(p.media));
+  reveal(card);
   return card;
 }
+
+const revealer = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); revealer.unobserve(e.target); } }), { rootMargin: '60px' }) : null;
+function reveal(n) { if (revealer) { n.classList.add('reveal'); revealer.observe(n); } }
 
 /* ───────── post feed ───────── */
 let posts = [], postText = null, newest = false, lastUpdated = 0, postLimit = 8, mediaLimit = 12, filter = 'all', fetching = false;
@@ -446,7 +455,7 @@ function draw() {
     let n = feed.nodes.get(i);
     if (!n) {
       n = card(String(feed.base + BigInt(i)));
-      n.style.cssText = `width:${feed.w}px;height:${feed.h}px;left:${(i % feed.cols) * (feed.w + feed.gap)}px;top:${Math.floor(i / feed.cols) * rowH}px`;
+      n.style.cssText = `--ah:${Math.round((feed.w - 6) * 1.25)}px;width:${feed.w}px;height:${feed.h}px;left:${(i % feed.cols) * (feed.w + feed.gap)}px;top:${Math.floor(i / feed.cols) * rowH}px`;
       feed.nodes.set(i, n);
       if (prev) prev.after(n); else vgrid.prepend(n);
     }
@@ -531,7 +540,7 @@ function renderProfile(id) {
     el('div', { class: 'pager' }, el('a', { class: 'btn small', href: '#/archive', 'data-return': true }, '← Return to Infinite Profiles'), el('a', { class: 'btn small ghost', href: '#/' }, 'Main profile'),
       n > 1n ? el('a', { class: 'btn small ghost', href: '#/profile/' + (n - 1n) }, '‹ Previous ID') : null, el('a', { class: 'btn small ghost', href: '#/profile/' + (n + 1n) }, 'Next ID ›')),
     el('div', { class: 'dossier' },
-      el('figure', { class: 'holo tilt' }, el('div', { class: 'frame' }, el('img', { src: crest(id), alt: crestAlt(p), width: 400, height: 500, style: 'aspect-ratio:4/5' })), el('figcaption', null, 'Personal heraldic crest')),
+      el('figure', { class: 'holo tilt' }, el('div', { class: 'frame' }, el('img', { src: crest(id), alt: crestAlt(p), width: 400, height: 500, class: 'tall' })), el('figcaption', null, 'Personal heraldic crest')),
       el('div', null, el('span', { class: 'tag fan' }, 'Fan-made record — not canon'), el('h1', null, p.name), el('p', { class: 'pid' }, 'Profile ID ' + id),
         el('dl', { class: 'panel data' }, field('Rank', p.rank), field('Shield Host', p.host.n), field('Designation', p.designation, true), field('Wargear', p.weapon), field('Current posting', p.posting)),
         el('h2', { class: 'rule' }, 'Biography'), el('p', { class: 'lead' }, p.bio),
@@ -549,11 +558,12 @@ function renderProfile(id) {
 const current = { view: '', key: '' };
 const scrolls = store.get('ac-scroll', session()) || {};
 const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const VIEWS = ['home', 'archive', 'profile', 'achievements', 'history', 'media', 'hosts'];
-const TITLES = { home: 'The Golden Legion', archive: 'Infinite Profiles', achievements: 'Achievements', history: 'Historical Records', media: 'Media Wall', hosts: 'Shield Hosts' };
+const VIEWS = ['home', 'archive', 'profile', 'media', 'hosts'];
+const TITLES = { home: 'The Golden Legion', archive: 'Infinite Profiles', media: 'Media Wall', hosts: 'Shield Hosts' };
 function parseHash() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   if (parts[0] === 'profile' && /^\d{1,4000}$/.test(parts[1] || '') && BigInt(parts[1]) > 0n) return { view: 'profile', id: String(BigInt(parts[1])) };
+  if (parts[0] === 'achievements' || parts[0] === 'history') return { view: 'home', panel: parts[0] };
   return { view: VIEWS.includes(parts[0]) && parts[0] !== 'profile' ? parts[0] : 'home' };
 }
 function remember() {
@@ -579,6 +589,14 @@ function show(restore) {
   if (route.view === 'hosts') renderHosts();
   window.scrollTo({ top: saved ? saved.y : 0, behavior: 'instant' });
   if (route.view === 'archive') draw();
+  if (route.panel) openPanel(route.panel);
+}
+function openPanel(name) {
+  document.querySelectorAll('[data-panel]').forEach(b => {
+    const on = b.dataset.panel === name;
+    b.setAttribute('aria-expanded', on); $('#p-' + b.dataset.panel).hidden = !on;
+  });
+  if (name === 'details') renderStats();
 }
 function navigate(hash, from) {
   if (hash === (location.hash || '#/')) return window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -649,20 +667,51 @@ if (portrait.complete && !portrait.naturalWidth) portraitFail();
 $('#retryImg').onclick = () => { delete portrait.dataset.local; portrait.src = `${RAW}file_00000000813c821196916ea95925187e.png?t=${Date.now()}`; };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const weak = reduced || (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4 || navigator.connection?.saveData;
-let lite = store.get('ac-lite') ?? !!weak;
+const weak = reduced || (navigator.deviceMemory || 8) <= 1 || (navigator.connection && navigator.connection.saveData);
+let lite = store.get('ac-fx2') ?? !!weak;
 function applyFx() { document.documentElement.classList.toggle('lite', lite); $('#fx').textContent = lite ? 'Effects: reduced' : 'Effects: full'; $('#fx').setAttribute('aria-pressed', lite); }
-$('#fx').onclick = () => { lite = !lite; store.set('ac-lite', lite); applyFx(); };
+$('#fx').onclick = () => { lite = !lite; store.set('ac-fx2', lite); applyFx(); sparks(!lite); };
 applyFx();
-const embers = $('#embers'), er = rng('embers');
-for (let i = 0, n = innerWidth < 700 ? 8 : 18; i < n; i++) { const e = el('i'); e.style.cssText = `left:${er() * 100}%;animation-delay:-${er() * 14}s;animation-duration:${er.int(11, 20)}s`; embers.append(e); }
+
+// Rising sparks: one small canvas, pre-drawn sprite, about 30 frames a second, stopped when hidden or reduced.
+const sparks = (() => {
+  const cv = $('#sparks'), cx = cv.getContext && cv.getContext('2d');
+  if (!cx || reduced) return () => {};
+  const sprite = document.createElement('canvas'); sprite.width = sprite.height = 32;
+  const sx = sprite.getContext('2d'), gr = sx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, '#fff3c4'); gr.addColorStop(.18, '#ffb347'); gr.addColorStop(.45, 'rgba(210,30,25,.55)'); gr.addColorStop(1, 'rgba(160,10,20,0)'); sx.fillStyle = gr; sx.fillRect(0, 0, 32, 32);
+  let w = 0, h = 0, list = [], frame = 0, last = 0;
+  const spawn = anywhere => ({ x: Math.random() * w, y: anywhere ? Math.random() * h : h + 20, s: 4 + Math.random() * 12, v: 18 + Math.random() * 48, p: Math.random() * 6.28 });
+  const size = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; list = Array.from({ length: w < 700 ? 26 : 60 }, () => spawn(true)); };
+  const tick = t => {
+    frame = requestAnimationFrame(tick);
+    if (t - last < 32) return;
+    const dt = Math.min(.06, (t - last) / 1000); last = t; cx.clearRect(0, 0, w, h);
+    list.forEach((q, i) => { q.y -= q.v * dt; q.p += dt * 1.6; q.x += Math.sin(q.p) * 14 * dt; if (q.y < -20) list[i] = spawn(); cx.globalAlpha = Math.max(0, Math.min(.9, q.y / h)) * (.65 + .35 * Math.sin(q.p * 3)); cx.drawImage(sprite, q.x, q.y, q.s, q.s); });
+  };
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== w || Math.abs(innerHeight - h) > 120) size(); }, 200); });
+  return on => { cancelAnimationFrame(frame); frame = 0; if (on && !document.hidden) { if (!w) size(); frame = requestAnimationFrame(tick); } else cx.clearRect(0, 0, w, h); };
+})();
+document.addEventListener('visibilitychange', () => sparks(!lite));
+sparks(!lite);
+// a burst of light where a button is pressed
+document.addEventListener('pointerdown', e => {
+  const t = !lite && !reduced && e.target.closest && e.target.closest('.btn,.inf,.pc,nav a');
+  if (!t) return;
+  const b = el('i', { class: 'burst', 'aria-hidden': 'true' }); b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
+  document.body.append(b); setTimeout(() => b.remove(), 700);
+}, { passive: true });
+const progress = $('#progress');
+addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; progress.style.transform = `scaleX(${current.view !== 'archive' && max > 0 ? Math.min(1, scrollY / max) : 0})`; }, { passive: true });
+document.querySelectorAll('[data-panel]').forEach(b => b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true'; openPanel(open ? b.dataset.panel : ''); if (open) $('#p-' + b.dataset.panel).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { openPanel(''); $('.tabs').scrollIntoView({ block: 'center' }); });
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
   let tilted = null, ev = null, queued = false;
   const reset = n => { const t = n.classList.contains('holo') ? n.firstElementChild : n; t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); };
   document.addEventListener('pointermove', e => {
     ev = e; if (queued) return; queued = true;
     requestAnimationFrame(() => {
-      queued = false; const n = !lite && ev.target.closest?.('.tilt');
+      queued = false; const n = !lite && ev.target.closest && ev.target.closest('.tilt');
       if (tilted && tilted !== n) reset(tilted); tilted = n || null; if (!n) return;
       const b = n.getBoundingClientRect(), t = n.classList.contains('holo') ? n.firstElementChild : n;
       t.style.setProperty('--ry', ((ev.clientX - b.left) / b.width - .5) * 8 + 'deg'); t.style.setProperty('--rx', (.5 - (ev.clientY - b.top) / b.height) * 8 + 'deg');
@@ -672,6 +721,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
 }
 
 /* ───────── start ───────── */
+
 const cached = store.get('ac-posts');
 if (cached && typeof cached.text === 'string') { lastUpdated = cached.at; ingest(cached.text); }
 renderStats(); renderSocial();
