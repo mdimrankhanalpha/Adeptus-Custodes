@@ -2,7 +2,7 @@
 const RAW='https://raw.githubusercontent.com/mdimrankhanalpha/Adeptus-Custodes/main/';
 const IMG=RAW+'file_00000000813c821196916ea95925187e.png',PURL=RAW+'Post.txt';
 const $=s=>document.querySelector(s);
-const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='class'?e.className=a[x]:x==='text'?e.textContent=a[x]:e.setAttribute(x,a[x]);k.flat().forEach(c=>c!=null&&e.append(c));return e};
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='class'?e.className=a[x]:x==='text'?e.textContent=a[x]:x==='html'?e.innerHTML=a[x]:e.setAttribute(x,a[x]);k.flat().forEach(c=>c!=null&&e.append(c));return e};
 /* ---------- deterministic generation (string/BigInt safe) ---------- */
 const norm=s=>BigInt(s).toString();
 const rng=id=>{let x=2166136261;for(const c of id){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}let s=x>>>0;const f=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};f();f();return f};
@@ -22,9 +22,11 @@ const TIER=[[3,12],[13,60],[61,300],[301,1500],[1501,5000]];
 function count(id){const r=rng(id+'n'),x=r(),y=r(),t=TIER[x<.4?0:x<.68?1:x<.88?2:x<.97?3:4];return t[0]+Math.floor(y*(t[1]-t[0]+1))}
 const ACT=['Stood vigil at','Completed a patrol of','Renewed the oath before','Reported silence from','Inspected the wards of','Escorted an envoy through','Purged a rumour of heresy in','Kept the long watch over'];
 const END=['No shadow has passed.','The Emperor protects.','Nothing stirred.','The watch continues.','All oaths held.','The Golden Legion endures.'];
-const kind=(id,k)=>{const x=rng(id+':'+k)();return x<.42?'text':x<.72?'photo':x<.82?'gallery':x<.92?'video':'audio'};
-function postAt(id,k){const r=rng(id+':'+k+'t');r();const P=a=>a[r()*a.length|0],kd=kind(id,k),tg={text:'',photo:' Photograph attached.',gallery:' Two photographs attached.',video:' Recording attached.',audio:' Vox-record attached.'}[kd];
- return{kind:kd,when:'CYCLE M41.'+String(999-(k*7%1000)).padStart(3,'0')+' · RECORD '+(k+1),text:`${P(ACT)} ${P(PL)}. ${P(END)}${r()<.5?' '+P(OA):''}${tg}`}}
+function comp(id,k){const r=rng(id+':'+k),x=r(),y=r(),n=(a,b)=>a+Math.floor(y*(b-a+1));
+ return x<.30?[0,0,0]:x<.48?[1,0,0]:x<.62?[n(2,5),0,0]:x<.71?[0,1,0]:x<.76?[0,n(2,3),0]:x<.84?[n(1,2),1,0]:x<.90?[n(2,4),n(2,3),0]:x<.95?[0,0,1]:x<.98?[n(1,3),0,1]:[n(2,3),1,1]}
+const attach=c=>{const a=[];c[0]&&a.push(c[0]+(c[0]>1?' photographs':' photograph'));c[1]&&a.push(c[1]+(c[1]>1?' recordings':' recording'));c[2]&&a.push('a vox-record');return a.length?' Attached: '+a.join(', ')+'.':''};
+function postAt(id,k){const r=rng(id+':'+k+'t');r();const P=a=>a[r()*a.length|0],c=comp(id,k);
+ return{c,when:'CYCLE M41.'+String(999-(k*7%1000)).padStart(3,'0')+' · RECORD '+(k+1),text:`${P(ACT)} ${P(PL)}. ${P(END)}${r()<.5?' '+P(OA):''}${attach(c)}`}}
 let AC,playing;
 function chant(box,btn,seed){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  if(playing){const p=playing;playing=null;p.g.gain.value=0;p.o.forEach(o=>{try{o.stop()}catch{}});p.box.classList.remove('on');p.btn.textContent='▶';if(p.box===box)return}
@@ -32,13 +34,15 @@ function chant(box,btn,seed){const C=window.AudioContext||window.webkitAudioCont
  o=[1,1.5,2,2.25].map((m,i)=>{const x=AC.createOscillator();x.type=i%2?'triangle':'sine';x.frequency.value=b*m*(1+(r()-.5)*.01);x.connect(g);x.start(t);x.stop(t+8);return x});
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1.5);g.gain.linearRampToValueAtTime(0,t+8);g.connect(AC.destination);
  box.classList.add('on');btn.textContent='❚❚';const me={g,o,box,btn};playing=me;o[0].onended=()=>{if(playing===me)playing=null;box.classList.remove('on');btn.textContent='▶'}}
-function gmedia(o,id,k){if(o.kind==='text')return null;const d=h('div',{class:'media'}),s=id+'#'+k;
- if(o.kind==='photo'||o.kind==='gallery'){for(let i=0;i<(o.kind==='photo'?1:2);i++)d.append(h('div',{class:'ph',html:portrait(s+'.'+i),title:'Archive photograph'}))}
- else if(o.kind==='video'){const b=h('button',{type:'button',class:'pb','aria-label':'Play archive recording',text:'▶'}),v=h('div',{class:'vid'},h('div',{html:portrait(s+'v')}),b,h('small',{text:'ARCHIVE RECORDING · 0:12'}),h('div',{class:'bar'},h('i')));
-  b.onclick=()=>{const on=v.classList.toggle('on');b.textContent=on?'❚❚':'▶';if(on)setTimeout(()=>{v.classList.remove('on');b.textContent='▶'},12000)};d.append(v)}
- else{const r=rng(s+'a'),b=h('button',{type:'button',class:'pb','aria-label':'Play vox-record',text:'▶'}),bars=[...Array(32)].map((_,i)=>`<rect x="${i*3.7}" y="${12-r()*10-1}" width="2.2" height="${2+r()*20|0}" fill="#D5A13B"/>`).join(''),
-  a=h('div',{class:'aud'},b,h('span',{class:'wave',html:`<svg viewBox="0 0 120 24" preserveAspectRatio="none">${bars}</svg>`}),h('small',{text:'VOX-RECORD · 0:08'}),h('div',{class:'bar'},h('i')));b.onclick=()=>chant(a,b,s);d.append(a)}
- return d}
+function pic(seed){const r=rng(seed+'z'),vb=['0 0 200 240','55 22 90 108','28 84 144 156','60 100 80 96'][r()*4|0];return portrait(seed).replace('<svg viewBox="0 0 200 240"','<svg preserveAspectRatio="xMidYMid slice" viewBox="'+vb+'"')}
+function vidEl(s){const b=h('button',{type:'button',class:'pb','aria-label':'Play archive recording',text:'▶'}),v=h('div',{class:'vid'},h('div',{html:pic(s)}),b,h('small',{text:'ARCHIVE RECORDING · 0:12'}),h('div',{class:'bar'},h('i')));
+ b.onclick=()=>{const on=v.classList.toggle('on');b.textContent=on?'❚❚':'▶';if(on)setTimeout(()=>{v.classList.remove('on');b.textContent='▶'},12000)};return v}
+function audEl(s){const r=rng(s+'a'),b=h('button',{type:'button',class:'pb','aria-label':'Play vox-record',text:'▶'}),bars=[...Array(32)].map((_,i)=>`<rect x="${i*3.7}" y="${12-r()*10-1}" width="2.2" height="${2+r()*20|0}" fill="#D5A13B"/>`).join(''),
+ a=h('div',{class:'aud'},b,h('span',{class:'wave',html:`<svg viewBox="0 0 120 24" preserveAspectRatio="none">${bars}</svg>`}),h('small',{text:'VOX-RECORD · 0:08'}),h('div',{class:'bar'},h('i')));b.onclick=()=>chant(a,b,s);return a}
+function gmedia(o,id,k){const[p,v,a]=o.c;if(!p&&!v&&!a)return null;const d=h('div',{class:'media'}),s=id+'#'+k,it=[];
+ for(let i=0;i<p;i++)it.push(h('div',{class:'ph',html:pic(s+'.'+i),title:'Archive photograph'}));for(let i=0;i<v;i++)it.push(vidEl(s+'v'+i));if(rng(s+'o')()<.5)it.reverse();
+ if(it.length>1)d.append(h('div',{class:'mos'+(it.length%2?' odd':'')},...it));else if(it.length)d.append(it[0]);
+ if(a)d.append(audEl(s));return d}
 function gpost(id,k){const o=postAt(id,k),e=post(o.text,o.when),m=gmedia(o,id,k);if(m)e.append(m);return e}
 
 /* ---------- procedural SVG portrait ---------- */
@@ -112,32 +116,41 @@ ${[200,212,224].map(y=>`<rect x="${112-sw}" y="${y}" width="${2*sw-24}" height="
 const parse=t=>{t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/[\uFF04\uFE69]/g,'$').replace(/\u200B/g,'').replace(/[\u00A0\u2028\u2029]/g,' ');
  return t.split('\n').map(l=>l.replace(/^\s*\$(?!\d)/,'\u0001').replace(/(^|\D)\$\s*$/,'$1\u0001').replace(/(\s)\$(\s)/g,'$1\u0001$2')).join('\n').split('\u0001').map(x=>x.trim()).filter(Boolean)};
 const URLRE=/https?:\/\/[^\s<>"']+/g,IMGX=/\.(png|jpe?g|gif|webp|avif|svg)$/i,VIDX=/\.(mp4|webm|ogv|mov)$/i,AUDX=/\.(mp3|wav|ogg|m4a|flac|aac)$/i;
+const REL=/(^|\s)((?!https?:)[^\s<>"']+\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|ogv|mov|mp3|wav|ogg|m4a|flac|aac))(?=$|[\s.,;:!?)])/gi,rel=t=>t.replace(REL,(m,p,f)=>p+RAW+encodeURI(f.replace(/^\.?\//,'')));
 function classify(raw){raw=raw.replace(/[.,;:!?)]+$/,'');let u;try{u=new URL(raw)}catch{return null}if(!/^https?:$/.test(u.protocol))return null;
  let href=u.href,orig=null,host=u.hostname.replace(/^www\./,'');
  if(host==='github.com'&&/^\/[^/]+\/[^/]+\/blob\//.test(u.pathname)){orig=href;href='https://raw.githubusercontent.com'+u.pathname.replace('/blob/','/');host='raw.githubusercontent.com'}
+ if(host==='dropbox.com'){u.searchParams.delete('dl');u.searchParams.set('raw','1');href=u.href}
+ let m;const EM=(src,tall)=>({k:'yt',href,src,tall});
+ if(/(^|\.)vimeo\.com$/.test(host)&&(m=u.pathname.match(/\/(\d+)/)))return EM('https://player.vimeo.com/video/'+m[1]);
+ if(host==='drive.google.com'&&(m=u.pathname.match(/\/file\/d\/([\w-]+)/)))return EM('https://drive.google.com/file/d/'+m[1]+'/preview');
+ if((/(^|\.)facebook\.com$/.test(host)&&/\/(videos?|reel|watch)\b/.test(u.pathname))||host==='fb.watch')return EM('https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(href));
+ if(host==='instagram.com'&&(m=u.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/)))return EM('https://www.instagram.com/'+m[1]+'/'+m[2]+'/embed',1);
+ if(host==='tiktok.com'&&(m=u.pathname.match(/\/video\/(\d+)/)))return EM('https://www.tiktok.com/embed/v2/'+m[1],1);
  const p=new URL(href).pathname;
  if(IMGX.test(p))return{k:'img',href,orig};if(VIDX.test(p))return{k:'vid',href,orig};if(AUDX.test(p))return{k:'aud',href,orig};
  if(/(^|\.)youtube\.com$|^youtu\.be$/.test(host)){let id=u.searchParams.get('v')||(host==='youtu.be'?u.pathname.slice(1):(u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)||[])[1]);
   if(u.pathname==='/playlist'&&u.searchParams.get('list'))return{k:'yt',href,src:'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(u.searchParams.get('list'))};
-  if(id&&/^[\w-]{6,20}$/.test(id))return{k:'yt',href,src:'https://www.youtube-nocookie.com/embed/'+id};return{k:'link',href,label:'YouTube channel/page'}}
+  if(id&&/^[\w-]{6,20}$/.test(id))return{k:'yt',href,src:'https://www.youtube-nocookie.com/embed/'+id};return{k:'link',href,plat:true,label:'YouTube channel/page'}}
  const N={'facebook.com':'Facebook','fb.watch':'Facebook','instagram.com':'Instagram','tiktok.com':'TikTok','x.com':'X','twitter.com':'X','reddit.com':'Reddit','discord.gg':'Discord','discord.com':'Discord','github.com':'GitHub','raw.githubusercontent.com':'GitHub'};
- const n=Object.keys(N).find(d=>host===d||host.endsWith('.'+d));return{k:'link',href,orig,label:(n?N[n]+' · ':'')+host}}
+ const n=Object.keys(N).find(d=>host===d||host.endsWith('.'+d));return{k:'link',href,orig,plat:!!n,label:(n?N[n]+' · ':'')+host}}
 const lnk=(href,text)=>h('a',{href,target:'_blank',rel:'noopener noreferrer nofollow',text});
-function post(text,when){const body=h('p'),media=h('div',{class:'media'});let last=0;
- for(const m of text.matchAll(URLRE)){body.append(text.slice(last,m.index));const c=classify(m[0]);const clean=m[0].replace(/[.,;:!?)]+$/,'');
-  if(c){body.append(lnk(c.href,clean));last=m.index+clean.length;
-   if(c.k==='img')media.append(h('img',{src:c.href,loading:'lazy',decoding:'async',alt:'Archive photograph',onerror:"this.replaceWith(Object.assign(document.createElement('span'),{className:'chip',textContent:'Image unavailable'}))"}));
-   else if(c.k==='vid')media.append(h('video',{src:c.href,controls:'',preload:'none',playsinline:''}));
-   else if(c.k==='aud')media.append(h('audio',{src:c.href,controls:'',preload:'none'}));
-   else if(c.k==='yt')media.append(h('div',{class:'yt'},h('iframe',{src:c.src,loading:'lazy',title:'YouTube',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'})));
-   else media.append(h('div',{class:'chip'},lnk(c.href,'◆ '+c.label)));
-   if(c.orig)media.append(h('div',{class:'chip'},lnk(c.orig,'◆ Original GitHub page')))}
-  else{body.append(clean);last=m.index+clean.length}}
- body.append(text.slice(last));return h('article',{class:'post frame'},when?h('time',{text:when}):null,body,media.children.length?media:null)}
+function addMedia(media,c){
+ if(c.k==='img')media.append(h('img',{src:c.href,loading:'lazy',decoding:'async',alt:'Archive photograph',onerror:"this.replaceWith(Object.assign(document.createElement('span'),{className:'chip',textContent:'Image unavailable'}))"}));
+ else if(c.k==='vid')media.append(h('video',{src:c.href,controls:'',preload:'metadata',playsinline:''}));
+ else if(c.k==='aud')media.append(h('audio',{src:c.href,controls:'',preload:'none'}));
+ else if(c.k==='yt')media.append(h('div',{class:'yt'+(c.tall?' tall':'')},h('iframe',{src:c.src,loading:'lazy',title:'Embedded video',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'})));
+ else media.append(h('div',{class:'chip'},lnk(c.href,'◆ '+c.label)));
+ if(c.orig)media.append(h('div',{class:'chip'},lnk(c.orig,'◆ Original GitHub page')))}
+/* media/platform links are shown as media and removed from the text; only ordinary links stay as text */
+function post(text,when){text=rel(text);const media=h('div',{class:'media'});
+ const t=text.replace(URLRE,m=>{const c=classify(m);if(!c||(c.k==='link'&&!c.plat))return m;addMedia(media,c);return m.slice(m.replace(/[.,;:!?)]+$/,'').length)}).replace(/[ \t]+\n/g,'\n').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+ const body=h('p');let last=0;for(const m of t.matchAll(URLRE)){const raw=m[0].replace(/[.,;:!?)]+$/,''),c=classify(raw);body.append(t.slice(last,m.index));body.append(c?lnk(c.href,raw):raw);last=m.index+raw.length}body.append(t.slice(last));
+ return h('article',{class:'post frame'},when?h('time',{text:when}):null,t?body:null,media.children.length?media:null)}
 /* ---------- main profile ---------- */
 let posts=[],stamp=null,fail=false,lastText=null;
 try{const c=localStorage.getItem('ac_posts');if(c){posts=parse(c);lastText=c}}catch{}
-const cnt=k=>posts.reduce((n,t)=>n+[...t.matchAll(URLRE)].filter(m=>{const c=classify(m[0]);return c&&c.k===k}).length,0);
+const cnt=k=>posts.reduce((n,t)=>n+[...rel(t).matchAll(URLRE)].filter(m=>{const c=classify(m[0]);return c&&c.k===k}).length,0);
 const stat=(v,l)=>h('div',{class:'stat'},h('b',{text:String(v)}),h('small',{text:l}));
 function buildMain(){const v=$('#v-main');v.replaceChildren(
  h('div',{class:'hero frame spin'},h('figure',{class:'tilt'},h('img',{src:IMG,alt:'Adeptus Custodes in golden auramite armor with a crimson plume',width:1254,height:1254,onerror:"this.alt='Primary portrait could not be loaded'"})),
@@ -177,7 +190,7 @@ function search(q,res,my,cur){res.replaceChildren();if(!q){res.hidden=true;retur
 /* ---------- profile page ---------- */
 let pio;
 function buildProf(id){const g=gen(id),v=$('#v-prof');pio&&pio.disconnect();let ph=0,vd=0,au=0;
- for(let i=0;i<g.n;i++){const x=kind(id,i);if(x==='photo')ph++;else if(x==='gallery')ph+=2;else if(x==='video')vd++;else if(x==='audio')au++}
+ for(let i=0;i<g.n;i++){const c=comp(id,i);ph+=c[0];vd+=c[1];au+=c[2]}
  const list=h('div'),sp=h('div'),sent=h('div',{style:'height:1px'});let n=0;
  const more=()=>{const f=document.createDocumentFragment();for(let i=0;i<12&&n<g.n;i++)f.append(gpost(id,n++));list.append(f);const c=list.children;if(c.length>48){let hh=0;for(let i=0;i<16;i++){hh+=c[0].offsetHeight+14;c[0].remove()}sp.style.height=(parseFloat(sp.style.height||0)+hh)+'px'}if(n>=g.n)pio.disconnect()};
  v.replaceChildren(h('a',{class:'back',href:'#/infinite',text:'← Return to Infinite Profiles'}),

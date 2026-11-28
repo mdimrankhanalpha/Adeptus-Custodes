@@ -83,3 +83,7 @@ h1{background:linear-gradient(100deg,var(--an) 20%,var(--ig) 45%,#fff 50%,var(--
 .vid.on:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.25) 3px 4px)}
 .aud{display:flex;align-items:center;gap:10px;padding:10px;flex-wrap:wrap}.aud .pb{position:static;translate:none;width:40px;height:40px;flex:none}.aud .wave{flex:1;min-width:120px}.aud .wave svg{width:100%;height:30px}.aud small{width:100%;color:var(--au);font-size:.68rem}.aud .bar{width:100%}
 .aud.on .wave svg{animation:wv .5s ease-in-out infinite alternate}@keyframes wv{to{transform:scaleY(.55)}}
+/* ---- v4: mosaic layouts ---- */
+.mos{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;max-width:640px;grid-column:1/-1}.media>.mos{border:0;background:none}
+.mos.odd>:first-child{grid-column:1/-1;height:230px}.mos>*{max-width:none;height:180px}.mos svg{width:100%;height:100%}
+.yt.tall{aspect-ratio:9/16;max-width:340px}
